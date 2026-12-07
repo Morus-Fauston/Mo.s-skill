@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "profile": "for-mat",
-  "displayName": "For MAT",
-  "description": "MAT 完整明确配套来源与类型分配：27 项基础方法加 5 项手动专题入口。不是安装器、运行时权限配置或适配通过证明。",
+  "displayName": "For MAT (Matre)",
+  "description": "面向 Matre（原 MAT）的完整明确配套来源与类型分配：28 项基础方法加 5 项手动专题入口，共 33 项。不是安装器、运行时权限配置或适配通过证明。",
   "derivedFrom": "recommended",
   "autoInherit": false,
   "runtimeValidated": false,
@@ -34,7 +34,7 @@
       "invocation": "task"
     },
     {
-      "name": "handoff-for-mat",
+      "name": "handoff-mat",
       "group": "core",
       "source": "local",
       "types": [
@@ -45,11 +45,11 @@
         "提交"
       ],
       "invocation": "explicit-arrangement",
-      "path": "skills/handoff-for-mat",
+      "path": "skills/handoff-mat",
       "replaces": [
         "handoff"
       ],
-      "note": "明确交接时整理正文，工具只保存到受管项目 .TEAM/handoff/，不自动接管。"
+      "note": "明确交接时整理含基线健康度与最小冒烟命令的正文，工具只保存到受管项目交接目录，不自动接管。"
     },
     {
       "name": "read",
@@ -104,7 +104,7 @@
       "replaces": [
         "code-review"
       ],
-      "note": "统一代码、报告和混合成果，自查不等独审；当前会话审阅，不调辅助。"
+      "note": "锁定派工基线规范、冻结 Checklist 与快照身份，统一代码、报告和混合成果审阅，严禁对实质缺陷软化放行。"
     },
     {
       "name": "think",
@@ -138,7 +138,7 @@
         "调查"
       ],
       "invocation": "task",
-      "note": "保留方法，原生委派及嵌套调用需按 MAT 资格定向适配。"
+      "note": "保留方法，原生委派及嵌套调用需按 Matre 资格定向适配。"
     },
     {
       "name": "research-brief",
@@ -151,7 +151,7 @@
       ],
       "invocation": "task",
       "path": "skills/research-brief",
-      "note": "只准备任务书，不自动派发；原文中的 research 后续建议在 MAT 配套中对应 research-mos。"
+      "note": "只准备任务书，不自动派发；后续实际调查对应 research-mos。"
     },
     {
       "name": "learn",
@@ -192,7 +192,7 @@
       "note": "主负责人可按既有资格安排一层辅助，仍负责证据核验和最终结论。"
     },
     {
-      "name": "hunt",
+      "name": "hunt-mat",
       "group": "core",
       "source": "local",
       "types": [
@@ -201,12 +201,12 @@
         "审阅"
       ],
       "invocation": "task",
-      "path": "skills/hunt",
+      "path": "skills/hunt-mat",
       "replaces": [
         "tw93/Waza@hunt",
         "diagnosing-bugs"
       ],
-      "note": "本仓库 MAT 同名适配，仅此档使用，不与 Waza hunt 或 diagnosing-bugs 同时挂载。"
+      "note": "本仓库 Matre 排错专版，采用 -mat 后缀，不与 Waza hunt 或 diagnosing-bugs 同时挂载。"
     },
     {
       "name": "grilling",
@@ -216,6 +216,17 @@
         "主管"
       ],
       "invocation": "task"
+    },
+    {
+      "name": "remonstrate",
+      "group": "core",
+      "source": "local",
+      "types": [
+        "主管"
+      ],
+      "invocation": "task",
+      "path": "skills/remonstrate",
+      "note": "魏征式逆向挑刺与阿姆达尔伪需求筛查；仅分配给主管在规划或拆票定案前做抗压检验，不对执行／提交层开放。"
     },
     {
       "name": "grill-me",
@@ -270,7 +281,8 @@
       "path": "skills/to-tickets-mat",
       "replaces": [
         "to-tickets"
-      ]
+      ],
+      "note": "按独立成果拆票，声明并行互斥写域与确定性分支槽位 mat/<ticket-id>-<short-slug>，不自动派工或跑 Git。"
     },
     {
       "name": "phase-acceptance",
@@ -318,7 +330,8 @@
       "path": "skills/implement-mat",
       "replaces": [
         "implement"
-      ]
+      ],
+      "note": "写前先跑基线冒烟自检，兄弟目录 Worktree 优先、受限环境降级同树协调，冻结验收清单原文。"
     },
     {
       "name": "tdd",
@@ -340,17 +353,18 @@
       "invocation": "task"
     },
     {
-      "name": "mat-changelog-writer",
+      "name": "changelog-writer-mat",
       "group": "core",
       "source": "local",
       "types": [
         "提交"
       ],
       "invocation": "task",
-      "path": "skills/mat-changelog-writer",
+      "path": "skills/changelog-writer-mat",
       "replaces": [
         "changelog-writer"
-      ]
+      ],
+      "note": "串行批次准备前执行 git merge-tree --write-tree 静默预合并冲突探测；有冲突退回原 Worktree，绝不代改业务代码。"
     },
     {
       "name": "repository-docs-bootstrap",
@@ -428,15 +442,15 @@
     },
     {
       "name": "diagnosing-bugs",
-      "reason": "有效复现思路已吸收进 MAT hunt，不并列排错入口。"
+      "reason": "有效复现思路已吸收进 hunt-mat，不并列排错入口。"
     },
     {
       "name": "check",
-      "reason": "MAT 使用统一审阅、证据验证和阶段验收分工；个人推荐不受此排除影响。"
+      "reason": "Matre 使用统一审阅、证据验证和阶段验收分工；个人推荐不受此排除影响。"
     },
     {
       "name": "health",
-      "reason": "当前宿主目标不匹配，不作为 MAT／DSH 装配检查器。"
+      "reason": "当前宿主目标不匹配，不作为编排装配检查器。"
     },
     {
       "name": "teach",
@@ -444,16 +458,16 @@
     },
     {
       "name": "git-guardrails-claude-code",
-      "reason": "Claude Code 专用 Hook，不是当前 DSH 权限机制。"
+      "reason": "Claude Code 专用 Hook，不是跨宿主通用权限机制。"
     }
   ],
   "notes": [
-    "按本清单选择，不先挂全量推荐再靠提示禁止；不得向一个会话挂载全部32项。",
+    "按本清单选择，不先挂全量推荐再靠提示禁止；不得向一个会话挂载全部 33 项。",
     "group=manual 的前两项没有默认类型归属，属于用户主动初始化／专题入口；其他手动项仅主管侧。",
     "local 表示本仓库源码，其余 source 是上游来源；相对 path 从仓库根解析。",
-    "For MAT 不自动跟随 recommended 的增删、正文或调用政策变化；共用来源复核后再明确更新。",
-    "上游保留方法的身份、提问、原生委派、Git、输出路径与显式依赖尚需 MAT 定向核验；清单完整不等于全部正文已适配。",
-    "只有源文件和任务契约在本仓库；MAT 角色、业务工具、文件权限和端到端加载尚未验证。",
-    "不修改个人原版、安装目录、own 或 all；discernment-nudge-mos 在 MAT 使用不自动改变日常推荐档。"
+    "For MAT（面向 Matre）不自动跟随 recommended 的增删、正文或调用政策变化；共用来源复核后再明确更新。",
+    "上游保留方法的身份、提问、原生委派、Git、输出路径与显式依赖尚需 Matre 定向核验；清单完整不等于全部正文已适配。",
+    "只有源文件和任务契约在本仓库；Matre 角色、业务工具、文件权限和端到端加载尚未验证。",
+    "不修改个人原版或安装目录；discernment-nudge-mos 在编排侧使用不自动改变日常推荐档。"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "日常推荐来源清单：原 own 10 项、本仓库 research-mos 1 项、上游 32 项，共 43 项。仅描述来源选择，不执行安装。",
+  "description": "日常推荐来源清单：原 own 11 项、本仓库 research-mos 1 项、上游 32 项，共 44 项。仅描述来源选择，不执行安装。",
   "packages": [
     {
       "source": "https://github.com/mattpocock/skills",
@@ -91,6 +91,10 @@
       "path": "skills/phase-acceptance"
     },
     {
+      "name": "remonstrate",
+      "path": "skills/remonstrate"
+    },
+    {
       "name": "research-brief",
       "path": "skills/research-brief"
     },
@@ -119,9 +123,10 @@
     }
   ],
   "notes": [
+    "remonstrate 为个人原创逆向挑刺方法，纳入 own 核心集与日常推荐。",
     "research-mos 负责当前会话的调查与交付，有资格的主负责人仍可按项目规则使用辅助，不强制先委派。",
     "discernment-nudge-mos 已有源码但未确认替换日常推荐；本清单仍保留上游 discernment-nudge，不默认同时装两份。",
-    "此处 hunt 来自 Waza；本仓库 skills/hunt 是 MAT 适配，不属于个人推荐档。",
-    "MAT 专版只在 For MAT 中选择；清单同步不表示个人安装目录已经更新或运行验证通过。"
+    "此处 hunt 来自 Waza；本仓库 skills/hunt-mat 是 Matre 编排专版，采用 -mat 后缀，不再与个人 hunt 同名冲突。",
+    "Matre 专版（-mat）只在 For MAT 中选择；清单同步不表示个人安装目录已经更新或运行验证通过。"
   ]
 }

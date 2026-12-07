@@ -1,10 +1,10 @@
-# handoff-for-mat：来源与改写说明
+# handoff-mat：来源与改写说明
 
-本目录是 Mo.s-Skill 维护的定向改写，不是上游原版或其官方发布。
+本目录是 Mo.s-Skill 维护的定向改写（曾用目录名 `handoff-for-mat`），不是上游原版或其官方发布。
 
 - [Matt Pocock Skills / handoff](<https://github.com/mattpocock/skills/blob/5b15a47f2d7150f545fbcacbfe381787fc0230dc/skills/productivity/handoff/SKILL.md>)，本次参考版本 `5b15a47f2d7150f545fbcacbfe381787fc0230dc`。
 
-改写日期：2026-11-01。主要变化：改为明确安排后的项目内交接保存，保持真实来源与信息边界，不自动发送、换会话或完成任务。
+改写与修订：2026-11-01 初版改写，2026-12-08 统一为 `-mat` 后缀并对齐 `Matre` 编排契约。主要变化：改为明确安排后的受管项目内交接保存，强制代码工作区交接附带基线健康度（`Clean` / `Broken`）与最小冒烟命令，保持真实来源与隐私边界，不自动发送、换会话或完成任务。
 
 保留上游 Matt Pocock 的 MIT 版权与许可，完整条款见 [LICENSE](LICENSE)。本仓库新增的改写部分沿根 MIT 许可；源许可声明不能在单独分发时省略。
 

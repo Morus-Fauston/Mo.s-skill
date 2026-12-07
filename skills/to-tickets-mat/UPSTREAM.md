@@ -4,7 +4,7 @@
 
 - [Matt Pocock Skills / to-tickets](<https://github.com/mattpocock/skills/blob/5b15a47f2d7150f545fbcacbfe381787fc0230dc/skills/engineering/to-tickets/SKILL.md>)，本次参考版本 `5b15a47f2d7150f545fbcacbfe381787fc0230dc`。
 
-改写日期：2026-11-01。主要变化：适配 MAT 主管的唯一票据机制和多种交付粒度，取消外部 tracker 初始化、固定标签与自动派工假设。
+改写日期：2026-11-01（2026-12-08 对齐 `Matre` 编排契约，补齐并行写域互斥声明与确定性分支命名槽位）。主要变化：适配编排主管的唯一票据机制和多种交付粒度，取消外部 tracker 初始化、固定标签与自动派工假设。
 
 保留上游 Matt Pocock 的 MIT 版权与许可，完整条款见 [LICENSE](LICENSE)。本仓库新增的改写部分沿根 MIT 许可；源许可声明不能在单独分发时省略。
 

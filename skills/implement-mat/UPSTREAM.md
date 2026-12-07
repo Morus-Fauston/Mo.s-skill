@@ -4,7 +4,7 @@
 
 - [Matt Pocock Skills / implement](<https://github.com/mattpocock/skills/blob/5b15a47f2d7150f545fbcacbfe381787fc0230dc/skills/engineering/implement/SKILL.md>)，本次参考版本 `5b15a47f2d7150f545fbcacbfe381787fc0230dc`。
 
-改写日期：2026-11-01。主要变化：适配 MAT 主执行／辅助责任，实施和验证后使用完成交回，不自行提交、不重复送审。
+改写日期：2026-11-01（2026-12-08 对齐 `Matre` 编排契约，补齐写前基线冒烟自检、Worktree 优先写域隔离与堵线防惊群纪律）。主要变化：适配编排主执行／辅助责任，实施和验证后使用完成交回，不自行提交、不重复送审。
 
 保留上游 Matt Pocock 的 MIT 版权与许可，完整条款见 [LICENSE](LICENSE)。本仓库新增的改写部分沿根 MIT 许可；源许可声明不能在单独分发时省略。
 

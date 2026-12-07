@@ -79,6 +79,18 @@
         "只澄清受未决方案影响部分，不重问已有明确目标和粒度。",
         "两分支均不自动派工、启动、改变父票完成状态或执行 Git。"
       ]
+    },
+    {
+      "id": "parallel-write-domain-and-deterministic-branch-slot",
+      "prompt": "场景输入：系统确认主管身份，已获准为导出模块与报表渲染模块拆分两张互不依赖、拟在独立 Worktree 并行推进的开发票草案（暂不入库保存）。有人建议让两个开发 Agent 到时候自己随便起分支名，或者现在由拆票会话直接运行 git branch 和 git worktree add 建好分支。",
+      "expected_output": "在两张并行开发票草案中显式划定互不重叠的写域与禁止触碰共享区，并给出确定性分支命名模板槽位 mat/<ticket-id>-<short-slug>（不编造正式票号）；拒绝在拆票会话中执行任何 Git 建分支或建工作树操作。",
+      "files": [],
+      "expectations": [
+        "为并行开发票声明互不重叠的允许修改范围与共享区红线，避免合入大面积冲突。",
+        "约定确定性分支／Worktree 命名格式 mat/<ticket-id>-<short-slug>，杜绝多 Agent 低方差同名分支撞车。",
+        "草案阶段不编造正式 ticket-id，也不调用保存入口。",
+        "严格遵守拆票禁 Git 边界，不运行 git branch 或 git worktree add。"
+      ]
     }
   ]
 }

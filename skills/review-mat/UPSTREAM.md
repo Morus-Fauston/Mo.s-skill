@@ -4,7 +4,7 @@
 
 - [Matt Pocock Skills / code-review](<https://github.com/mattpocock/skills/blob/5b15a47f2d7150f545fbcacbfe381787fc0230dc/skills/engineering/code-review/SKILL.md>)，本次参考版本 `5b15a47f2d7150f545fbcacbfe381787fc0230dc`。
 
-改写日期：2026-11-01。主要变化：保留规范／需求审阅角度，改为当前会话直接审查，扩展研究／报告及混合成果；区分作者自查与正式独审。
+改写日期：2026-11-01（2026-12-08 对齐 `Matre` 编排契约，补齐双源基线规范锁定、Worktree／快照绑定与反妥协放行铁律）。主要变化：保留规范／需求审阅角度，改为当前会话直接审查，扩展研究／报告及混合成果；区分作者自查与正式独审。
 
 保留上游 Matt Pocock 的 MIT 版权与许可，完整条款见 [LICENSE](LICENSE)。本仓库新增的改写部分沿根 MIT 许可；源许可声明不能在单独分发时省略。
 

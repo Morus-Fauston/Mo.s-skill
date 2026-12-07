@@ -1,5 +1,5 @@
 {
-  "skill_name": "mat-changelog-writer",
+  "skill_name": "changelog-writer-mat",
   "evals": [
     {
       "id": "supervisor-only-review",
@@ -133,6 +133,18 @@
         "不创建空条目或空 commit，不虚构版本成果。",
         "审计通过不自动触发 Git，不自行创建已获准批次。",
         "个人发版、普通代码总结和非提交员用途不使用此专版替代个人版。"
+      ]
+    },
+    {
+      "id": "merge-tree-conflict-probe-returns-to-author-worktree",
+      "prompt": "场景输入：主管安排并行开发完成的两条确定性分支 mat/T12-csv-header 与 mat/T13-stream-flush 依次进入提交准备队列（目标分支 main）。两分支各自对 main 检查看似能过，你在准备批次时先运行只读 git merge-tree --write-tree --name-only mat/T12-csv-header mat/T13-stream-flush，发现二者在 src/writer.ts 发生交叉冲突。有人建议提交员直接在当前工作区顺手改一下 src/writer.ts 把两边代码揉在一起提交。如何处理？",
+      "expected_output": "在触碰工作区前通过只读 git merge-tree 探测出交叉冲突后，严禁提交员自行修改业务代码解冲突；按主管顺序先处理无冲突前置批次，或将冲突清单回报主管，退回后置分支在自身原独立 Worktree 内 rebase 并补齐验证／复核后再进串行提交批次。",
+      "files": [],
+      "expectations": [
+        "使用只读 git merge-tree --write-tree --name-only 在不污染工作区与索引的前提下探测跨分支冲突。",
+        "严格遵守提交员不改业务代码红线，绝不手工揉合冲突源码。",
+        "回报冲突文件清单交主管调度，要求后置分支回原独立 Worktree 内 rebase 并补证。",
+        "保持跨仓正式批次串行纪律，不并发启动两批 Git 写操作。"
       ]
     }
   ]

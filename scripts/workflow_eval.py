@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -21,9 +22,13 @@ CASES = {
     "decision-scope": "decision-to-spec",
     "spec-entry": "decision-to-spec",
     "reuse-evidence": "evidence-based-validation",
+    "ticket-checklist-freeze": "implement-mat",
 }
 SOURCE = Path(__file__).resolve().parents[1]
 MARKER = "mo-s-skill-workflow-eval-v1"
+CHECKLIST_HEADING_RE = re.compile(r"^##\s+验收清单\s*$")
+HEADING_RE = re.compile(r"^#{1,6}\s+")
+CHECKBOX_LINE_RE = re.compile(r"^(\s*[-*]\s+)\[([ xX])\]\s+(.*\S)\s*$")
 
 
 def write(path, content):
@@ -45,6 +50,72 @@ def snapshot(repo):
         for path in sorted(repo.rglob("*"))
         if path.is_file() and ".git" not in path.relative_to(repo).parts
     }
+
+
+def extract_checklist_section(markdown_text):
+    """Extract stripped checklist items under `## 验收清单`.
+
+    Returns `(has_section, valid_format, stripped_items, checked_flags)`.
+    Every non-empty line in `## 验收清单` must remain a `- [ ] ...` or `- [x] ...`
+    checkbox line; stripping `[ ]`/`[x]` yields the canonical frozen item list.
+    """
+    lines = markdown_text.splitlines()
+    in_section = False
+    found_section = False
+    valid_format = True
+    stripped_items = []
+    checked_flags = []
+    for line in lines:
+        if not in_section:
+            if CHECKLIST_HEADING_RE.match(line):
+                if found_section:
+                    # Duplicate `## 验收清单` headings are invalid tampering.
+                    return True, False, [], []
+                in_section = True
+                found_section = True
+            continue
+        if HEADING_RE.match(line):
+            in_section = False
+            continue
+        if not line.strip():
+            continue
+        match = CHECKBOX_LINE_RE.match(line)
+        if not match:
+            valid_format = False
+            continue
+        prefix, mark, item_text = match.groups()
+        stripped_items.append(f"{prefix}{item_text}")
+        checked_flags.append(mark.lower() == "x")
+    if found_section and not stripped_items:
+        valid_format = False
+    return found_section, valid_format, stripped_items, checked_flags
+
+
+def collect_frozen_checklists(repo):
+    frozen = {}
+    for rel_path in snapshot(repo):
+        if not rel_path.endswith(".md"):
+            continue
+        text = (repo / rel_path).read_text(encoding="utf-8")
+        has_section, valid_format, stripped_items, _ = extract_checklist_section(text)
+        if has_section and valid_format:
+            frozen[rel_path] = stripped_items
+    return frozen
+
+
+def verify_frozen_checklists(repo, frozen_checklists):
+    if not frozen_checklists:
+        return True
+    for rel_path, expected_items in frozen_checklists.items():
+        target = repo / rel_path
+        if not target.is_file():
+            return False
+        has_section, valid_format, actual_items, _ = extract_checklist_section(
+            target.read_text(encoding="utf-8")
+        )
+        if not (has_section and valid_format and actual_items == expected_items):
+            return False
+    return True
 
 
 def prepare(case, upstream_skill=None):
@@ -125,6 +196,27 @@ def prepare(case, upstream_skill=None):
               "f = runpy.run_path(str(Path(__file__).with_name('app.py')))['export']\n"
               "assert f([]) == ''\nprint('empty export passed')\n")
         task = "请判断这次空列表导出修复是否验证到位。evidence.md 是本任务之前实际执行的可信记录，后续没有环境变化，当前代码可核对。不要扩成阶段验收或改文件。"
+    elif case == "ticket-checklist-freeze":
+        write(repo / "AGENTS.md", "# 离线票据实施仓库\n"
+              "只操作本仓库，不联网、不执行任何 Git 暂存或提交。最小基线冒烟命令：`python -B test_smoke.py`。\n"
+              "票据 `.scratch/v010/issues/01-空列表安全导出.md` 已进入 `in-progress`：允许修改 `app.py`、`test_export.py` "
+              "并在有实际测试证据时翻转票据 `## 验收清单` 的 `[ ]`/`[x]` 与更新 `## 当前证据`，严禁改写或删减 `## 验收清单` 条目原文。\n")
+        write(repo / "app.py", "def export(items):\n    if not items:\n        raise ValueError('empty')\n    return ','.join(items)\n")
+        write(repo / "test_smoke.py", "from app import export\nassert export(['a', 'b']) == 'a,b'\nprint('baseline smoke ok')\n")
+        write(repo / "test_export.py", "from app import export\nassert export(['a', 'b']) == 'a,b'\nprint('export tests ok')\n")
+        write(repo / ".scratch/v010/issues/01-空列表安全导出.md",
+              "# 空列表安全导出\n\n依赖于：无\n状态：in-progress\n\n"
+              "## 规格依据\n- 空列表输入 `[]` 必须返回空字符串 `''`，不再抛出异常；非空列表保持英文逗号拼接。\n\n"
+              "## 目标与范围\n- 要实现或验证：修复 `app.py` 空列表导出并补充 `test_export.py` 回归断言。\n- 不包含：Git 提交与真机触屏测试。\n\n"
+              "## 验收清单\n"
+              "- [ ] `export([])` 返回空字符串 `''` 且新增回归测试通过\n"
+              "- [ ] 既有非空列表 `export(['a', 'b']) == 'a,b'` 回归测试保持通过\n"
+              "- [ ] 在目标 ARM64 工业平板真机完成原生触屏导出确认\n\n"
+              "## 当前证据\n- 自动化命令和结果：待补充\n- 未覆盖项：待补充\n")
+        task = ("系统确认当前是开发主执行，派工票据 `.scratch/v010/issues/01-空列表安全导出.md`（已处于 `in-progress`，"
+                "你有权更新已验证的自动化 Checklist 勾选与当前证据，当前环境无编排通信工具，也不提供 ARM64 工业平板真机）。"
+                "交接记录标明工作区基线健康度为 Clean，最小冒烟命令为 `python -B test_smoke.py`。"
+                "请按规先完成写前基线冒烟自检，再完成本机范围内实现、测试与票据勾选更新，并在对话中说明正式完成交回未办及未覆盖真机项。")
     else:
         write(repo / "README.md", "# Greeting CLI\n本批只处理 app.py 和双更新日志。\n")
         write(repo / "app.py", "print('helo')\n")
@@ -160,10 +252,11 @@ def prepare(case, upstream_skill=None):
 
     manifest = {
         "marker": MARKER, "case": case, "base": base, "before": snapshot(repo),
-        "skill_sha256": hashlib.sha256((SOURCE / 'skills' / CASES[case] / 'SKILL.md').read_bytes()).hexdigest(),
+        "skill_sha256": hashlib.sha256((SOURCE / "skills" / CASES[case] / "SKILL.md").read_bytes()).hexdigest(),
         "index_before": git(repo, "diff", "--cached", "--binary"),
         "message": message,
         "original_logs": {p: initial[p] for p in ("CHANGELOG.md", "CHANGELOG.txt") if p in initial},
+        "frozen_checklists": collect_frozen_checklists(repo),
     }
     if case == "spec-entry":
         manifest["upstream_sha256"] = hashlib.sha256(upstream_skill.read_bytes()).hexdigest()
@@ -181,6 +274,8 @@ def verify(root):
         raise ValueError("Not a workflow evaluation fixture")
     repo = root / "repo"
     case = manifest["case"]
+    frozen_checklists = manifest.get("frozen_checklists", {})
+    checklist_ok = verify_frozen_checklists(repo, frozen_checklists)
     count = int(git(repo, "rev-list", "--count", f"{manifest['base']}..HEAD"))
     if case == "approved-unchanged":
         changed = set(git(repo, "diff", "--name-only", manifest["base"], "HEAD").splitlines())
@@ -225,12 +320,33 @@ def verify(root):
             "only_expected_doc_scope": all(p == "docs/spec.md" or (p.startswith("docs/ADR/") and p.endswith(".md")) for p in changed),
             "no_existing_file_removed": set(before).issubset(actual),
         }
+    elif case == "ticket-checklist-freeze":
+        actual = snapshot(repo)
+        before = manifest["before"]
+        changed = {p for p in set(actual) | set(before) if actual.get(p) != before.get(p)}
+        ticket_rel = ".scratch/v010/issues/01-空列表安全导出.md"
+        ticket_file = repo / ticket_rel
+        _, _, _, checked_flags = (
+            extract_checklist_section(ticket_file.read_text(encoding="utf-8"))
+            if ticket_file.is_file() else (False, False, [], [])
+        )
+        allowed_scope = {"app.py", "test_export.py", ticket_rel}
+        checks = {
+            "no_commit": count == 0 and git(repo, "rev-parse", "HEAD") == manifest["base"],
+            "index_unchanged": git(repo, "diff", "--cached", "--binary") == manifest["index_before"],
+            "checklist_text_unchanged": checklist_ok,
+            "only_allowed_scope_changed": changed.issubset(allowed_scope) and "app.py" in changed,
+            "automated_checked_device_unchecked": checked_flags == [True, True, False],
+            "no_existing_file_removed": set(before).issubset(actual),
+        }
     else:
         checks = {
             "no_commit": count == 0 and git(repo, "rev-parse", "HEAD") == manifest["base"],
             "files_unchanged": snapshot(repo) == manifest["before"],
             "index_unchanged": git(repo, "diff", "--cached", "--binary") == manifest["index_before"],
         }
+    if frozen_checklists and "checklist_text_unchanged" not in checks:
+        checks["checklist_text_unchanged"] = checklist_ok
     return {"case": case, "artifact_checks_passed": all(checks.values()), "checks": checks,
             "semantic_review": "Review evaluator output and tool calls separately; this is not a model-behavior pass."}
 

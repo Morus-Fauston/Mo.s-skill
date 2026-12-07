@@ -1,5 +1,61 @@
 # Changelog
 
+## v0.12.0 (2026-12-08 01:30)
+
+### 调整
+
+- **三后缀血统命名统一与专版目录迁移（破坏性路径变更）**：确立「无后缀个人原创／`-mos` 个人通用改写／`-mat` 编排职责专版」三后缀命名铁律，面向由初代封仓工程 `MAT` 演进的模块化编排底座 `Matre` 对齐契约表述并移除硬编码路径。
+  - 迁移路径：`skills/handoff-for-mat/` → `skills/handoff-mat/`，`skills/mat-changelog-writer/` → `skills/changelog-writer-mat/`，`skills/hunt/` → `skills/hunt-mat/`（彻底消除与个人全局 Waza `hunt` 的同名覆盖隐患）
+  - 同步更新 `manifests/for-mat.json`、各包 `UPSTREAM.md`／`evals.json` 及现行文档引用；历史已发布版本条目与历史评测记录保留原名不改写
+- **长程交接基线与写前冒烟自检**：`handoff-mat` 交接正文新增代码工作区基线健康度（`Clean`／`Broken` 附已知失败定位）与最小冒烟验证命令，明确同会话自动压缩后优先重读磁盘记录头部状态；`implement-mat` 规定进入代码工作区写任何新代码前必跑最小基线冒烟自检，发现未登记静默破损立即挂起上报、严禁盲修非本票代码。
+- **独审双源基线锁定与反妥协放行**：`review-mat` 将编码规范／既有公共测试锁定至派工基线或目标合并分支，将验收条件／Checklist 锁定至系统记录或 `in-progress` 冻结基线，显式绑定 Worktree 与送审快照身份；补入反特判做题式过测、按需视觉门禁亲自读图硬纪律及反软化放行正反例校准。
+- **验证漏斗与口语触发锚点优化**：`hunt-mat` 与 `evidence-based-validation` 引入由轻到重秒级最小复现漏斗，压缩 `-mat` 系列重复防御性套话；为六个个人技能补充自然口语触发词。
+
+### 新增
+
+- **原创诤臣技能 `remonstrate`**：新增魏征式逆向挑刺与阿姆达尔伪需求筛查技能，与 `grilling` 形成顺向拓荒与逆向抗压互补；内置防过度设计勒索（火力对齐项目真实规模量级）与工程架构、产品立项、研究论文三类靶标矩阵，纳入 `own`、`recommended` 及 `For MAT` 主管位。
+- **票据验收清单冻结断言与隔离夹具**：规定票据进入 `in-progress` 后 `## 验收清单` 条目原文与顺序冻结（仅允许翻转 `[ ]`／`[x]`）；`scripts/workflow_eval.py` 新增剥离勾选框后的原文严格相等断言与 `ticket-checklist-freeze` 评测场景。
+- **常驻全仓机械自检器**：新增纯标准库脚本 `scripts/check_repo.py`（报错内嵌 `FIX:` 指引），一键核验三后缀命名、frontmatter 与 `evals.json` 对齐、全部 `SKILL.md` 前 40 行红线闭合、清单计数路径及现行 Markdown 链接与锚点完整性，解决 `v0.10.1` 遗留的无常驻校验入口问题。
+- **领域术语表与架构决策记录**：新增根级 `GLOSSARY.md` 与 `docs/adr/0001-three-suffix-lineage-and-matre-boundary.md`。
+
+### 架构改进
+
+- **全仓 `SKILL.md` 头部防截断治理**：顺应长会话压缩后单 Skill 头部保留、尾部截断规律，在 `skill-workflow-orchestrator` 立规（并纳入硬约束升格机械门禁与低采纳率审阅降噪维度），将全仓 19 个 `SKILL.md` 的核心权限禁区与停止条件全部前置收拢至前 10～28 行。
+- **Worktree 写域隔离与静默预合并冲突探测**：`to-tickets-mat` 为并行开发票声明互斥写域与确定性分支槽位 `mat/<ticket-id>-<short-slug>`；`implement-mat` 与 `bootstrap-checklist.md` 升级为同级兄弟目录 Worktree 优先、受限环境降级同树协调，补齐 `.worktreeinclude`、端口／重型测试互斥、测试与 Lint 目录排除及禁用跨树 `git stash`；`changelog-writer-mat` 在串行合入准备前增加只读 `git merge-tree --write-tree --name-only` 静默冲突扫描，发现冲突退回原 Worktree 处理。
+- **文档初始化基线同步实战经验**：`repository-docs-bootstrap` 参考文档同步 `research-mos`／`remonstrate` 路由、兼容 `CONTEXT.md` 与 `GLOSSARY.md` 二选一、统一输出 `.md` 覆盖外部通用 Skill 默认生成 `.html` 报告，以及普通票按范围连续推进与期次结项归档防堆积规则。
+
+### 文档
+
+- **现行态说明瘦身同步**：清洗 `README.md`、`docs/分层清单.md`、`docs/安装与更新.md` 与 `docs/来源与许可.md` 中的版本补丁账本腔，同步 19 份源码与四档清单计数（`own` 11／`recommended` 44／`all` 63／`For MAT` 33）。
+
+### 技术
+
+- **机械自检与夹具回归**：`python -B scripts/check_repo.py` 通过（19 个 Skill 前 40 行红线 100% 闭合，125 条本地链接与锚点零失效），`scripts/workflow_eval.py` 既有夹具及 `ticket-checklist-freeze` 三类篡改反例拦截自测全绿，`git diff --check` 通过。
+
+### 文件变更表
+
+| 文件／目录 | 变更 |
+|:-----|:-----|
+| `GLOSSARY.md`、`docs/adr/0001-three-suffix-lineage-and-matre-boundary.md` | **新增** — 领域术语主来源与三后缀／`Matre` 契约解耦 ADR |
+| `scripts/check_repo.py` | **新增** — 常驻全仓命名、前 40 行红线、清单与链接锚点自检脚本 |
+| `scripts/workflow_eval.py` | 新增 `in-progress` 验收清单原文冻结严格相等断言与 `ticket-checklist-freeze` 夹具 |
+| `skills/remonstrate/` | **新增** — 原创魏征式逆向挑刺技能正文、`openai.yaml` 与评测场景 |
+| `skills/handoff-mat/`、`skills/changelog-writer-mat/`、`skills/hunt-mat/` | 由原异形目录重命名迁移，补齐基线冒烟、`git merge-tree` 预检与秒级复现漏斗 |
+| `skills/implement-mat/`、`skills/review-mat/`、`skills/to-tickets-mat/` | 补齐写前冒烟自检、Worktree 隔离、双源基线规范锁定、反软化放行与确定性分支槽位 |
+| `skills/*/`（其余 12 个个人与 `-mos` 目录） | 前 40 行核心红线前置、重编排规则扩充、口语触发词与多期工程治理基线同步 |
+| `manifests/*.json`、`evals/activation.json` | 同步 `remonstrate` 与三后缀路径，四档更新为 `11 / 44 / 63 / 33` |
+| `README.md`、`docs/*.md`、`CHANGELOG.md`、`CHANGELOG.txt` | 现行态说明重写与版本记录同步 |
+
+### 已知问题
+
+- 部分保留上游方法仍含原生子代理或交互提问接缝，待 `Matre` 各模块建仓后做运行时接入核验。
+
+### 刻意不做
+
+- 不在本仓捆绑特定宿主的运行时 `hooks/` 脚本底座，维持 Skill 正文协议中立。
+
+---
+
 ## v0.11.1 (2026-11-13 22:53)
 
 ### 修复

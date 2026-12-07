@@ -105,6 +105,11 @@
       "id": "discussion-to-full-spec",
       "prompt": "刚讨论的导出需求和范围已经清楚，请整理成能交给 Agent 开发和验收的完整规格，目前还没有规格文件。",
       "expected_skill": "decision-to-spec"
+    },
+    {
+      "id": "adversarial-remonstrate",
+      "prompt": "这套双层异步队列与独审编排方案我已经定稿了，别顺着我夸，站在实战和成本总账角度狠狠挑刺找死穴。",
+      "expected_skill": "remonstrate"
     }
   ]
 }

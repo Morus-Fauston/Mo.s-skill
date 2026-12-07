@@ -1,3 +1,21 @@
+v0.12.0 (2026-12-08 01:30)
+  调整: 确立无后缀/-mos/-mat三后缀命名铁律并转向Matre契约边界，迁移handoff-mat、changelog-writer-mat与hunt-mat
+  - handoff-mat新增代码工作区基线健康度与最小冒烟命令；implement-mat强制写前基线冒烟自检，遇未知破损挂起禁盲修
+  - review-mat锁定派工基线规范与冻结Checklist、绑定Worktree/快照身份，补齐反特判、亲自读图视觉门禁与反软化放行校准
+  - hunt-mat与evidence-based-validation引入由轻到重秒级最小复现漏斗，补齐个人技能自然口语触发词
+  新增: 原创逆向挑刺技能remonstrate（含防过度设计勒索与架构/立项/研究三类靶标），纳入own、recommended与For MAT主管位
+  - workflow_eval.py新增in-progress验收清单剥离勾选框后原文严格相等断言与ticket-checklist-freeze夹具
+  - 新增常驻机械自检脚本scripts/check_repo.py、根级GLOSSARY.md与ADR-0001
+  架构改进: 全仓19个SKILL.md核心禁区与停止条件前置至前28行防压缩截断；orchestrator纳入门禁升格与审阅降噪维度
+  - 补齐to-tickets-mat确定性分支槽位、implement-mat兄弟目录Worktree优先及changelog-writer-mat只读git merge-tree冲突预检
+  - repository-docs-bootstrap参考基线同步GLOSSARY兼容、统一Markdown禁吐HTML报告、普通票范围执行与期次结项归档
+  文档: 清洗README与三份docs补丁账本腔为现行态说明，四档同步为own 11 / recommended 44 / all 63 / For MAT 33
+  技术: check_repo.py全绿（19个Skill红线闭合、125条链接与锚点通过），workflow_eval.py防篡改自测与git diff --check通过
+  [已知问题] 部分保留上游方法的原生委派与提问接缝待Matre建仓后完成运行时核验
+  [刻意不做] 不在本仓捆绑特定宿主的运行时hooks底座，维持Skill正文协议中立
+
+====
+
 v0.11.1 (2026-11-13 22:53)
   修复: 跟随上游移除 resolving-merge-conflicts，文档和三档清单同步为 recommended 43 / all 62 / For MAT 32
   调整: review-mat 从送审路径主动查找适用的编码、接口和测试规范

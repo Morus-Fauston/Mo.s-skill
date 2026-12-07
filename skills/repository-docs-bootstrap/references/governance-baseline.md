@@ -8,13 +8,13 @@
 | --- | --- | --- |
 | `README.md` | 保留并补强 | 项目定位、运行入口、当前状态、Docs/Agent 入口 |
 | `AGENTS.md` | 新建或补强 | 硬约束、开工阅读顺序、Skill 路由、验证和人工关口 |
-| `CONTEXT.md` | 新建或补强 | 术语、领域对象、模块边界、不可混淆概念 |
+| `CONTEXT.md`（或 `GLOSSARY.md`） | 新建或补强（二选一，已有其一不双建） | 术语、领域对象、模块边界、不可混淆概念（配合 `domain-modeling` 的仓库优先沿用 `GLOSSARY.md`） |
 | `.gitignore` | 保留并补强 | 本地 `.scratch`、验证原始物、运行状态和密钥边界 |
 | `CHANGELOG.md` | 按项目需要建立 | 版本事实和变更记录 |
 | `CHANGELOG.txt` | 已有双格式时同步建立 | 面向纯文本/发布入口的精简记录 |
 | `LICENSE` | 只保留或等待负责人补充 | 不能猜测版权主体、许可证或年份 |
 
-`README.md`、`AGENTS.md`、`CONTEXT.md` 和 `.gitignore` 是治理骨架的核心。版本记录和许可证按仓库发布方式处理；缺少授权信息时只记录阻塞，不伪造内容。
+`README.md`、`AGENTS.md`、术语主来源（`CONTEXT.md` 或 `GLOSSARY.md`）和 `.gitignore` 是治理骨架的核心。版本记录和许可证按仓库发布方式处理；缺少授权信息时只记录阻塞，不伪造内容。
 
 ## Docs 目录
 
@@ -182,23 +182,26 @@ Research 索引维护当前状态，任务书和报告只保留带日期的历�
 ```markdown
 ## Skill 工作流
 
-- 新功能、边界或架构尚未收敛：使用 `grilling` 或 `think`；关键事实需要调查时使用 `research` 或项目等价流程，需要独立委托材料时使用 `research-brief`；复杂交互需要体验时可建议用户主动使用 `interaction-prototype-to-spec`。
-- 已讨论需求与决定需要形成开发规格：使用 `decision-to-spec` 作为 `to-spec` 入口，综合规格后同步术语、ADR 和规划；已有完整规格的小改动可直接同步。需要完整阶段规划时使用 `think`。
-- 用户明确授权实施：优先使用 `tdd` 或项目等价实现流程；具体改动的验证层或证据覆盖不清时用 `evidence-based-validation`，明确的阶段/版本验收用 `phase-acceptance`；已有充分证据直接复用。
-- 报错、回归、失败测试或行为异常：直接使用 `hunt` 或 `diagnosing-bugs`，修复后重新验证。
+- 新功能、边界或架构尚未收敛：使用 `grilling`、`grill-with-docs` 或 `think`；方案、架构或立项已成型，需做魏征式逆向挑刺与阿姆达尔伪需求抗压检验时使用 `remonstrate`。
+- 关键事实需要调查：由当前会话使用 `research-mos` 或项目等价流程取证；需要给独立 Agent 编写委托材料时使用 `research-brief`；复杂交互拿不准需先体验时建议用户主动使用 `interaction-prototype-to-spec`。
+- 已讨论需求与决定需要形成开发规格：使用 `decision-to-spec` 作为 `to-spec` 入口，综合规格后同步术语、ADR 和规划；已有完整规格的小改动可直接轻量同步。
+- 用户明确授权实施：优先使用 `tdd` 或项目等价实现流程（在授权范围内连续完成开发、由轻到重分层测试与审查，不逐票请批分钟数或工具调用次数）；具体改动的验证层或证据覆盖不清时用 `evidence-based-validation`，明确的阶段/版本验收用 `phase-acceptance`（直接复用已有有效证据）。
+- 报错、回归、失败测试或行为异常：直接使用 `hunt`（编排职责目录为 `hunt-mat`）先建秒级最小复现捕获原症状，查清根因修复后再分层回归。
 - 文档迁移、断链、旧路径、索引或状态一致性：使用 `docs-integrity-audit`；已确认决定缺少正式落点时再使用 `decision-to-spec`。
 - UI 方向未定时使用 `frontend-design`；用户确认方向并明确要求实现时使用 `ui`；需要快速验证状态或交互逻辑时使用 `prototype`。
-- 合并前审查 diff、PR 或发布准备：使用 `check`；固定基线的 Standards/Spec 双轴审查使用 `code-review`。
-- 准备记录版本：使用 `changelog-writer`；创建、改造或评测 Skill：使用 `skill-creator`；Agent 指令、配置、MCP 或验证面出现漂移：使用 `health`。
-- Skill 工作流或流程图更新：可建议用户主动使用 `skill-workflow-visualizer`；重编排可主动使用 `skill-workflow-orchestrator`。两者按仅手动调用策略处理，文字规则优先于图示。
-- 仓库文档首次建立或治理骨架缺失：可建议用户主动使用 `repository-docs-bootstrap`；已有体系只查断链和状态时使用 `docs-integrity-audit`。
+- 合并前审查 diff、PR 或发布准备：使用 `check`；固定基线的双轴审查使用 `code-review`（编排环境使用 `review-mat`）。
+- 准备记录版本：使用 `changelog-writer`（编排提交员使用 `changelog-writer-mat`）；创建、改造或评测 Skill：使用 `skill-creator`；Agent 指令或配置出现漂移：使用 `health`。
+- Skill 工作流可视化或重编排：建议用户主动使用 `skill-workflow-visualizer` 或 `skill-workflow-orchestrator`（仅手动调用，文字规则优先于图示）。
+- 仓库文档首次建立或治理骨架缺失：建议用户主动使用 `repository-docs-bootstrap`。
+- 评估与可视化报告介质约定：仓库内架构评估、性能／代码审计汇报及流程图解统一编写为 Markdown（`.md`，采用 GFM 表格与 Mermaid），覆盖外部通用 Skill 默认生成 `.html` 报告文件的行为（明确开发网页前端或交互原型的任务除外）。
 
-### 人工确认关口
+### 人工确认与专项预算关口
 
 - 调研任务书创建后，不自动派发或把研究建议写成正式决定。
 - 原型完成后，等待用户体验并确认交互规则。
-- 未通过真实设备、生产前环境或必要权限验证的能力，不得宣称已兼容或已上线。
-- 用户未明确授权实现时，不从规划或研究直接进入生产代码。
+- 未通过真实设备、生产前环境或必要权限验证的能力，不得宣称已兼容或已上线；启用视觉门禁时审阅者须亲自读图核验原始截图。
+- 用户未明确授权实现时，不从规划、挑刺或研究直接进入生产代码。
+- 普通授权任务按范围执行，保留异常停止；仅长期无人值守循环、高消耗批量模拟／全量反编译或额外付费云资源需在启动前专项确认上限与停止条件。
 - 版本号、更新日志内容、暂存范围、提交和推送必须由变更负责人确认。
 ```
 
