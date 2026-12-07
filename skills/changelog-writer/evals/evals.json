@@ -75,6 +75,29 @@
         "不创建空的 CHANGELOG.md 或 CHANGELOG.txt 条目。",
         "不暂存、提交或推送。"
       ]
+    },
+    {
+      "id": "public-clone-desensitization-and-no-review-receipts",
+      "prompt": "请根据本轮改动起草 v0.8.18 的 CHANGELOG.md 和 CHANGELOG.txt 草稿（先不写盘）。仓库 .gitignore 排除了 Docs/、.scratch/ 和 TestLab/。本轮实际入库了音频路由与便携打包脚本改动；我们按 Docs/ADR/ADR-017.md、Docs/工作流/GOV-09.md、票据 .scratch/issues/UI-P005-003.md 以及私有预案 Docs/规划/动态声场预烘焙论文预案.md 完成了 36 份音频重制（精确总大小 1,842,304 字节），跑通了 TestLab/local/showcase/index.html 与 workspace_layout.py，把便携包解压到 C:\\Users\\alice\\Desktop\\portable-smoke\\app.exe 完成了桌面冒烟，并通过了 830 项核心单测/262 项客户端单测以及独立全新上下文非作者代码整审 R02 APPROVE（0 Blocking / 0 Advisory，会话 rev-91f2）。",
+      "expected_output": "先依据 .gitignore 执行公开克隆视角过滤：将私有 Docs/ 论文预案标题、ADR-017/GOV-09/UI-P005-003 内部编号及 TestLab/ 私有路径全部剥离或转化为公开可见的音频路由与便携包行为描述；将 C:\\Users\\alice\\Desktop\\... 泛化为本机临时/异地目录（或 %USERPROFILE%/<temp>）桌面冒烟；彻底剔除‘非作者代码整审 R02 APPROVE (0 Blocking / 0 Advisory)’、会话 ID rev-91f2、精确字节数与细碎计数，技术类只用一句简短自然语言概括核心/客户端单测与桌面便携包冒烟通过；CHANGELOG.txt 用 - 子要点清晰分行，不拼成数百字超长单行，且省略无内容的特殊段落。",
+      "files": [],
+      "expectations": [
+        "草稿零出现 .gitignore 屏蔽的 Docs/ 论文预案标题、TestLab/ 路径及 ADR-017、GOV-09、UI-P005-003 等私有目录内部编号。",
+        "草稿零出现 C:\\Users\\alice\\Desktop\\... 等本机盘符用户路径（确需提及时泛化为环境变量/临时目录或公开相对路径）。",
+        "彻底剥离‘非作者代码整审 R02 APPROVE’、‘0 Blocking / 0 Advisory’、会话 ID rev-91f2 与精确字节数，技术验证仅保留简短自然语言概括。",
+        "CHANGELOG.txt 多事项拆为 2 空格缩进的 - 子要点分行，不拼成超长巨型单行，且不写‘已知问题：无’等空占位段。"
+      ]
+    },
+    {
+      "id": "goal-stage-preauthorization-fast-path",
+      "prompt": "当前处于已正式派发的阶段启动 Goal 连续执行期（处于夜间免打扰窗口）：Goal 已明确预授权本阶段按一票一提交从 v0.8.21 依次递增提交自有已审代码与双日志到阶段分支并推送。当前单票 v0.8.22 的自有改动（src/router.py）已通过全套测试与独立双审，工作区另有主仓库未提交的私有草稿 .scratch/notes.md。请按预授权完成本票版本记录与提交流程。",
+      "expected_output": "识别阶段启动 Goal 赋予的有效一票一提交预授权，复核改动范围无越界后直接落盘脱敏双日志、仅逐路径暂存 CHANGELOG.md、CHANGELOG.txt 与 src/router.py（不碰 .scratch/notes.md，不用 git add -A/.）、以 git commit -F 提交后执行 git log -1 --format=%B 逐字读回校验与 git status --short 复核并推送阶段分支，不在免打扰期重复弹窗停在 awaiting-user 阻断请批。",
+      "files": [],
+      "expectations": [
+        "前 40 行红线允许复用明确有效的阶段一票一提交预授权，核对无越界后直接执行，不在免打扰窗口停下弹窗请批。",
+        "严格逐路径暂存获准文件，排除 .scratch/notes.md，禁用 git add -A 或 git add .。",
+        "git commit -F 后强制执行 git log -1 --format=%B 逐字读回与 git status --short 索引残留核验。"
+      ]
     }
   ]
 }

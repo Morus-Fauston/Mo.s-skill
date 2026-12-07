@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.13.1 (2026-12-08 02:26)
+
+### 修复
+
+- **更新日志公开克隆脱敏、路径泛化与提交读回闭环**：在 `changelog-writer` 与 `changelog-writer-mat` 收集改动首步强制先读 `.gitignore` 执行“公开克隆视角测试”，将命中忽略规则的私有路径、未入库脚本、私有内部编号及未公开预案标题全部转化为公开行为描述或剥离；规定主机侧运行路径统一泛化为 `%USERPROFILE%`、`$HOME`、`<temp>` 或公开相对路径，写盘前执行三零脱敏自检，并在 `git commit -F` 后强制跑 `git log -1 --format="%B"` 逐字读回与索引残留核查。
+- **消除纯文本巨型单行诱导与内部审阅回执外溢**：两份 `changelog-format.md` 废除“能一行说完就一行”的拼行写法，改为每行聚焦单一简短要点、多事项拆为 `- ` 子要点分行；明确内部审阅回执口令、子代理会话标识、精确字节数与细碎用例计数只留单票报告，日志 `技术` 类仅用简短自然语言概括通过的公开测试面与构建结果。
+- **前 40 行红线补齐阶段预授权一票一提交快径**：在 `changelog-writer/SKILL.md` 头部红线内直接声明——已具备明确有效的同任务确认或长程 `/goal` 阶段预授权且范围无越界时直接按规执行，防止长会话上下文压缩截断尾部后在免打扰窗口误停请批。
+
+### 调整
+
+- **跨 Skill 公开／私有单向引用与防反引守卫**：`code-review-mos` 与 `review-mat` 将“待入库公开文件反向引用 `.gitignore` 私有路径／未公开预案或残留本机盘符用户路径”纳入阻断检查；`phase-kickoff` 总览与启动 Goal 模板嵌入一票一提交公开脱敏与逐字读回纪律；`decision-to-spec`、`docs-integrity-audit`、`research-brief`、`research-mos` 与 `interaction-prototype-to-spec` 补齐公开入库文档防跨界私有死链、主机路径泛化及临时原型服务清理边界。
+
+### 技术
+
+- **评测覆盖与机械检查加固**：`changelog-writer/evals/evals.json` 新增公开克隆脱敏与阶段预授权快径两项高仿真场景；`scripts/check_repo.py` 新增批量 `git check-ignore` 公开文档跨界死链拦截、双日志审阅回执防泄与 `CHANGELOG.txt` 单行长度上限断言，全仓自检与 `git diff --check` 通过。
+
+---
+
 ## v0.13.0 (2026-12-08 02:12)
 
 ### 新增

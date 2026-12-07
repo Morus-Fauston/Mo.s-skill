@@ -1,3 +1,12 @@
+v0.13.1 (2026-12-08 02:26)
+  修复: changelog-writer与专版首步必读.gitignore做公开克隆过滤，强制主机路径泛化、写前三零自检与提交后逐字读回
+  - 废除changelog-format超长拼行写法改为多事项子要点分行，剥离内部审阅回执口令、精确字节数与细碎用例计数
+  - changelog-writer前40行红线补齐阶段预授权一票一提交直通快径，防上下文压缩截断后误停请批
+  调整: code-review-mos、review-mat、phase-kickoff、decision-to-spec、docs-integrity-audit与调研/原型技能补齐公开文件防反引私有路径与跨界死链守卫
+  技术: 补充changelog-writer脱敏与预授权评测场景，check_repo.py新增公开文档跨界死链、审阅回执防泄与TXT行宽断言且全仓检查通过
+
+====
+
 v0.13.0 (2026-12-08 02:12)
   新增: 原创期次立项建档技能phase-kickoff（含开发规划/000总览/单票/精简启动Goal四件套模板与防孤儿批次归并）
   - 新增个人北桥收尾双审技能code-review-mos替换recommended上游code-review（五项代码契约整审+按需亲自读原图视觉门禁、跨Worktree读图边界、默认inherit模型继承与原会话复核防抽卡）

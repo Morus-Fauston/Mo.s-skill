@@ -14,11 +14,13 @@ Exit codes: 0 = all checks passed, 1 = governance violation(s) found.
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_REDLINE_END_LINE = 40
+MAX_CHANGELOG_TXT_LINE_LEN = 200
 FORBIDDEN_DIR_PATTERNS = (
     (re.compile(r"^mat-"), "Use trailing `-mat` suffix instead of `mat-` prefix (e.g. `changelog-writer-mat`)."),
     (re.compile(r"-for-(mat|mos)$"), "Use `-mat` or `-mos` directly without `-for-` connector (e.g. `handoff-mat`)."),
@@ -30,7 +32,10 @@ STALE_LOCAL_PATHS = (
     "skills/hunt/",
 )
 DATED_BROADCAST_RE = re.compile(r"^\d{4}-\d{2}-\d{2}.*(?:更新|最新|建票|已启动)", re.M)
-PRIVATE_MACHINE_LEAK_RE = re.compile(r"(?:[A-Za-z]:\\Users\\|/Users/[A-Za-z0-9._-]+/|[dD]:\\Git\\|[dD]:/Git/)")
+PRIVATE_MACHINE_LEAK_RE = re.compile(
+    r"(?:[A-Za-z]:[/\\]Users[/\\](?!<)[A-Za-z0-9._-]+[/\\]|/Users/(?!<)[A-Za-z0-9._-]+/|[dD]:[/\\]Git[/\\])"
+)
+REVIEW_RECEIPT_LEAK_RE = re.compile(r"(?:R0[1-9]\s+APPROVED?|0\s+Blocking\s*/\s*\d+\s+Advisory)", re.I)
 OWNED_MAT_SKILLS = {"changelog-writer-mat"}
 LINK_RE = re.compile(r"\[[^\]]+\]\(<?([^)>]+)>?\)")
 HTML_ID_RE = re.compile(r'<a\s+id=["\']([^"\']+)["\']\s*>', re.I)
@@ -240,6 +245,22 @@ def check_manifests(owned, mos, mat, errors):
     }
 
 
+def find_git_ignored(rel_paths):
+    if not rel_paths:
+        return set()
+    payload = "\n".join(sorted(rel_paths)) + "\n"
+    res = subprocess.run(
+        ["git", "-C", str(ROOT), "check-ignore", "--stdin"],
+        input=payload,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if res.returncode not in (0, 1):
+        return set()
+    return {ln.strip() for ln in res.stdout.splitlines() if ln.strip()}
+
+
 def check_markdown_links(errors):
     md_files = [
         ROOT / "README.md",
@@ -248,6 +269,7 @@ def check_markdown_links(errors):
         *sorted((ROOT / "skills").rglob("*.md")),
     ]
     anchor_cache = {}
+    pending_ignore_checks = []
     checked = 0
     for mf in md_files:
         if not mf.is_file() or mf.name == "本机Agent Skill盘点.md":
@@ -284,6 +306,12 @@ def check_markdown_links(errors):
                     "FIX: Update link target to an existing file/directory or remove dead link."
                 )
                 continue
+            if path_part:
+                try:
+                    rel_target = target.resolve().relative_to(ROOT.resolve()).as_posix()
+                    pending_ignore_checks.append((rel_mf, raw_target, rel_target))
+                except ValueError:
+                    pass
             if sep and frag and target.is_file() and target.suffix.lower() == ".md":
                 if target not in anchor_cache:
                     anchor_cache[target] = collect_anchors(target)
@@ -293,13 +321,35 @@ def check_markdown_links(errors):
                         f"FIX: Match an existing heading slug or `<a id=\"{frag}\"></a>` in `{target.relative_to(ROOT).as_posix()}`."
                     )
             checked += 1
+    ignored_set = find_git_ignored({rel_t for _, _, rel_t in pending_ignore_checks})
+    for rel_mf, raw_target, rel_t in pending_ignore_checks:
+        if rel_t in ignored_set:
+            errors.append(
+                f"{rel_mf}: Public tracked document links to `.gitignore`-excluded private path `{raw_target}`. "
+                "FIX: Remove private link so external `git clone` readers never hit 404 or private title leaks."
+            )
     for log_name in ("CHANGELOG.md", "CHANGELOG.txt"):
         log_path = ROOT / log_name
-        if log_path.is_file() and PRIVATE_MACHINE_LEAK_RE.search(log_path.read_text(encoding="utf-8")):
+        if not log_path.is_file():
+            continue
+        log_text = log_path.read_text(encoding="utf-8")
+        if PRIVATE_MACHINE_LEAK_RE.search(log_text):
             errors.append(
                 f"{log_name}: Contains local machine/user path leak. "
-                "FIX: Desensitize absolute user/workspace paths in changelog entries."
+                "FIX: Generalize host paths to `%USERPROFILE%`, `$HOME`, `<temp>`, or public repo-relative paths."
             )
+        if REVIEW_RECEIPT_LEAK_RE.search(log_text):
+            errors.append(
+                f"{log_name}: Contains internal Agent review receipt tokens (e.g. `R02 APPROVE` or `0 Blocking / 0 Advisory`). "
+                "FIX: Keep internal review receipts in ticket reports; summarize only public verification scope in changelogs."
+            )
+        if log_name == "CHANGELOG.txt":
+            for lno, ln in enumerate(log_text.splitlines(), start=1):
+                if len(ln) > MAX_CHANGELOG_TXT_LINE_LEN:
+                    errors.append(
+                        f"CHANGELOG.txt:{lno}: Single line length {len(ln)} exceeds {MAX_CHANGELOG_TXT_LINE_LEN} chars. "
+                        "FIX: Split multi-item entries into `  - ` sub-bullets instead of packing mega-lines."
+                    )
     return checked
 
 
