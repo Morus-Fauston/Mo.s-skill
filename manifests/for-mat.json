@@ -102,9 +102,10 @@
       "invocation": "task",
       "path": "skills/review-mat",
       "replaces": [
-        "code-review"
+        "code-review",
+        "code-review-mos"
       ],
-      "note": "锁定派工基线规范、冻结 Checklist 与快照身份，统一代码、报告和混合成果审阅，严禁对实质缺陷软化放行。"
+      "note": "锁定派工基线规范、冻结 Checklist 与快照身份，单会话直接审（禁建子代理），含按需亲自读图视觉门禁与反软化放行。"
     },
     {
       "name": "think",
@@ -455,6 +456,10 @@
     {
       "name": "teach",
       "reason": "面向用户的教学工作区，不是执行会话学习资料的方法。"
+    },
+    {
+      "name": "phase-kickoff",
+      "reason": "个人期次本地 .scratch 四件套建档与 /goal 启动提示词方法；Matre 南桥由主管 to-tickets-mat 与编排器派工直接承接。"
     },
     {
       "name": "git-guardrails-claude-code",

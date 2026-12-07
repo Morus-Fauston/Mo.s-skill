@@ -20,7 +20,9 @@ disable-model-invocation: true
 - `adopt-existing`：接管或补强既有文档体系，保留原有目录与命名，只补缺口。
 - `plan-only`：用户明确只要盘点或暂不写入时，仅交付信息映射与差距清单。
 
-读取项目及父目录指令、README、领域术语、构建／测试入口、现有文档、`.gitignore` 和 `git status --short`；确认源码模块、交付方式与私有边界。
+读取项目及父目录指令、README、领域术语、构建／测试入口、现有文档、`.gitignore` 和 `git status --short`；确认源码模块、交付方式、私有边界与**治理规模档位（反过度工程）**：
+- **轻量单线档**（单人短周期项目／小型工具库）：建立精简根入口，在单个 `当前决策/README.md` 内分节区分长期决定与临时权限，采用扁平单期票据，不强套多主线重甲；
+- **多期演进工程档**（长期跨期／多主线工程）：启用 `现行决策索引` 与 `临时授权决策索引` 分册、`执行导航.md` 活跃／历史折叠、`<前缀>-Pxxx-000` 期次总览票四层防流水、单票与 `<唯一编号>-输出报告.md` 分离及阶段启动 Goal 制度。
 
 ## 2. 确定唯一主来源与本地化分类
 
@@ -31,10 +33,10 @@ Research 类别从目标仓库真实稳定领域推导（须能说明研究对�
 ## 3. 创建或补强治理入口
 
 执行时按需读取参考：
-- [governance-baseline.md](references/governance-baseline.md) 与 [reproduction-manifest.md](references/reproduction-manifest.md)：文件角色、最低内容、命名与必选／按需清单；
-- [ticket-governance.md](references/ticket-governance.md)（启用票据体系时必读，含单票唯一状态头、`in-progress` 验收清单原文冻结、证据与封存边界）及 [bootstrap-checklist.md](references/bootstrap-checklist.md)（含多 Worktree 目录排除与沙箱核对项）。
+- [governance-baseline.md](references/governance-baseline.md) 与 [reproduction-manifest.md](references/reproduction-manifest.md)：双档文件角色、入口 `维护/更新` 元信息与禁流水播报红线、临时授权生命周期、可选开发期零死兼容声明与必选／按需清单；
+- [ticket-governance.md](references/ticket-governance.md)（启用票据体系时必读，含 `000` 期次总览票防流水、防孤儿批次与跨线伴生票归并、单票与输出报告分离、`in-progress` 验收清单冻结及 2 轮止损／3 轮熔断）及 [bootstrap-checklist.md](references/bootstrap-checklist.md)（含多 Worktree 目录排除与沙箱核对项）。
 
-沿用已有 `Docs/`、`docs/` 或等价路径，不另建平行体系；未启用模块在 README 注明启用条件，不建空目录、假报告或假决定。`AGENTS.md` 保持精简可执行约束、查阅顺序与真实可用 Skill 路由（手动 Skill 只写主动调用建议，不写成强制串行流水线）。
+沿用已有 `Docs/`、`docs/` 或等价路径，不另建平行体系；未启用模块在 README 注明启用条件，不建空目录、假报告或假决定。重要入口统一标注 `维护：...` 与 `更新：...` 且严禁混入带日期进度流水；`AGENTS.md` 保持精简可执行约束、查阅顺序与真实可用 Skill 路由（手动 Skill 只写主动调用建议，不写成强制串行流水线）。
 
 ## 4. 核对并交付初始化记录
 

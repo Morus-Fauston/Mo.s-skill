@@ -110,6 +110,16 @@
       "id": "adversarial-remonstrate",
       "prompt": "这套双层异步队列与独审编排方案我已经定稿了，别顺着我夸，站在实战和成本总账角度狠狠挑刺找死穴。",
       "expected_skill": "remonstrate"
+    },
+    {
+      "id": "phase-kickoff-full-archiving",
+      "prompt": "导出面板改版需求已经全部拍板，请按 kickoff 流程同步正式文档，写出开发规划、000 期次总览票、子票和主开发启动 Goal。",
+      "expected_skill": "phase-kickoff"
+    },
+    {
+      "id": "dual-closeout-review",
+      "prompt": "这张底部操作栏单票改完且实窗原图已就位，请对比基线 a1b2c3d4 拉起全新上下文非作者代码整审与视觉读图双审。",
+      "expected_skill": "code-review-mos"
     }
   ]
 }

@@ -1,3 +1,17 @@
+v0.13.0 (2026-12-08 02:12)
+  新增: 原创期次立项建档技能phase-kickoff（含开发规划/000总览/单票/精简启动Goal四件套模板与防孤儿批次归并）
+  - 新增个人北桥收尾双审技能code-review-mos替换recommended上游code-review（五项代码契约整审+按需亲自读原图视觉门禁、跨Worktree读图边界、默认inherit模型继承与原会话复核防抽卡）
+  - GLOSSARY扩展期次、总览票、输出报告、阶段启动Goal、收尾双审、固定候选与调参熔断等10词条，新增ADR-0002
+  调整: repository-docs-bootstrap升级为轻量单线/多期工程双档骨架（000总览四层防流水、单票与输出报告分离、阶段授权自动失效vs暂行方案复评、开发期零死兼容可选条款）
+  - docs-integrity-audit新增导航入口带日期流水播报、过期临时授权滞留与空占位输出报告审计项
+  - phase-acceptance绑定固定候选与双审闭合核验并附6步结项清单；review-mat明确非视觉改动免看图并要求列亲自读图路径
+  - implement-mat、hunt-mat与evidence-based-validation接入亲读完整函数签名、L1->L2->L3漏斗守护热驻、2轮止损与3轮同根因调参熔断
+  修复: workflow_eval.py与单票模板闭环###分组子标题冻结断言并外移未覆盖边界，消除带子标题票据静默漏检
+  - changelog-writer与changelog-writer-mat前置公开日志强制脱敏与禁混会话状态红线，废除特殊段无内容写“无”占位冲突，补入vX.Y.Z-<short-slug>并行版本号与整块合流规范
+  文档: 同步21份源码与四档清单（own 12 / recommended 45 / all 64 / For MAT 33），check_repo.py新增路径防泄、母集对账与入口防流水断言（138条链接全绿）
+
+====
+
 v0.12.0 (2026-12-08 01:30)
   调整: 确立无后缀/-mos/-mat三后缀命名铁律并转向Matre契约边界，迁移handoff-mat、changelog-writer-mat与hunt-mat
   - handoff-mat新增代码工作区基线健康度与最小冒烟命令；implement-mat强制写前基线冒烟自检，遇未知破损挂起禁盲修

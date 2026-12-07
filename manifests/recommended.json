@@ -1,12 +1,11 @@
 {
   "schemaVersion": 1,
-  "description": "日常推荐来源清单：原 own 11 项、本仓库 research-mos 1 项、上游 32 项，共 44 项。仅描述来源选择，不执行安装。",
+  "description": "日常推荐来源清单：own 12 项、本仓库 -mos 改写 2 项（research-mos、code-review-mos）、上游 31 项，共 45 项。仅描述来源选择，不执行安装。",
   "packages": [
     {
       "source": "https://github.com/mattpocock/skills",
       "skills": [
         "ask-matt",
-        "code-review",
         "codebase-design",
         "diagnosing-bugs",
         "domain-modeling",
@@ -91,6 +90,10 @@
       "path": "skills/phase-acceptance"
     },
     {
+      "name": "phase-kickoff",
+      "path": "skills/phase-kickoff"
+    },
+    {
       "name": "remonstrate",
       "path": "skills/remonstrate"
     },
@@ -113,6 +116,10 @@
     {
       "name": "research-mos",
       "path": "skills/research-mos"
+    },
+    {
+      "name": "code-review-mos",
+      "path": "skills/code-review-mos"
     }
   ],
   "replacements": [
@@ -120,10 +127,17 @@
       "source": "https://github.com/mattpocock/skills",
       "from": "research",
       "to": "research-mos"
+    },
+    {
+      "source": "https://github.com/mattpocock/skills",
+      "from": "code-review",
+      "to": "code-review-mos"
     }
   ],
   "notes": [
+    "phase-kickoff 为个人原创期次立项五步建档与启动 Goal 编制方法，纳入 own 核心集与日常推荐。",
     "remonstrate 为个人原创逆向挑刺方法，纳入 own 核心集与日常推荐。",
+    "code-review-mos 替换上游 code-review，面向个人与 /goal 主会话驱动全新上下文非作者代码整审子代理 + 按需亲自读原图视觉审阅子代理，并强制原会话返修复核防抽卡。",
     "research-mos 负责当前会话的调查与交付，有资格的主负责人仍可按项目规则使用辅助，不强制先委派。",
     "discernment-nudge-mos 已有源码但未确认替换日常推荐；本清单仍保留上游 discernment-nudge，不默认同时装两份。",
     "此处 hunt 来自 Waza；本仓库 skills/hunt-mat 是 Matre 编排专版，采用 -mat 后缀，不再与个人 hunt 同名冲突。",

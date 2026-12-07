@@ -54,13 +54,14 @@
 在 `AGENTS.md` 里只写仓库真正需要的路由。用“当前问题 -> 主 Skill -> 必要转交 -> 人工关口”的形式表达，例如：
 
 ```text
-方向未定 -> grilling/think -> 用户确认 -> decision-to-spec
+方向未定 -> grilling / grill-with-docs / think（方案已成型需逆向抗压挑刺 -> remonstrate）
 需要独立委托材料 -> research-brief -> 用户自行决定是否派发
-关键事实不清 -> research 或等价调查 -> 审阅并确认采纳 -> decision-to-spec
+关键事实不清 -> research-mos 或等价调查 -> 审阅并确认采纳 -> decision-to-spec
+仅同步已确认规格/ADR -> decision-to-spec；开启新一期立项建档与启动 Goal -> phase-kickoff（建档即停）
 单改动验证层/证据存疑 -> evidence-based-validation
-明确阶段验收 -> phase-acceptance（复用已有有效证据）
-代码审查 -> check 或等价审查
-文档迁移/断链 -> docs-integrity-audit -> 发现缺少已确认落点时 decision-to-spec
+单票提交前或固定候选独立双审 -> code-review-mos（代码整审 + 按需亲自读图视觉门禁，返修交原审阅者复核）
+明确阶段验收 -> phase-acceptance（绑定固定候选，复用已有有效证据与双审记录）
+文档迁移/断链/入口流水播报/过期授权 -> docs-integrity-audit -> 缺正式落点时 decision-to-spec
 ```
 
 - [ ] 已复制并按项目修改 [治理基线中的 Skill 工作流参考段落](governance-baseline.md#agentsmd-skill-工作流参考段落)。
@@ -73,6 +74,6 @@
 - 当前入口：逐个打开或静态确认目标存在。
 - Markdown 链接：至少检查新增和受影响文件；无法全量解析时标明抽样。
 - 状态：区分未开始、进行中、已交付、待审阅、已审阅、已采纳、部分采纳、未采纳、待人工等实际词义。
-- 主来源：每条现行规则只有一个主要来源，派生文档使用链接或短摘要。
+- 主来源与防流水：每条现行规则只有一个主要来源，重要入口具备 `维护/更新` 元信息且未混入带日期执行进度播报。
 - 历史：旧路径、旧编号和历史结论保留在迁移/归档边界内，不混入当前入口。
 - Git：只报告工作区事实，不执行 `add`、commit 或 push。

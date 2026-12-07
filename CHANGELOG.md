@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.13.0 (2026-12-08 02:12)
+
+### 新增
+
+- **原创期次立项建档技能 `phase-kickoff`**：打通“正式规格同步 → 开发规划文档 → `000` 期次总览票与纯目录导航 → 单职责子票与待派发红线 → 6–7 段工具无关精简启动 Goal”五步闭环，内置开发规划、`000` 总览、单票与启动 Goal 四件套通用模板，落实 `>= 3` 票独立建期次门槛与 `1–2` 票跨线伴生任务复合编号归并（`own` 增至 12 项）。
+- **个人北桥收尾双审技能 `code-review-mos`**：基于 Matt Pocock `code-review` 深度改写并替换 `recommended` 中的上游原版；废除限 400 字的双碎片拆审，升级为“1 个全新上下文非作者五项代码契约整审子代理（含基线规范锁定、反做题式硬编码特判与测试零减覆盖）＋ 按需 1 个全新上下文亲自读原图视觉审阅子代理（覆盖沙箱与同级兄弟 Worktree 跨目录读图边界）”，默认显式继承主力模型（`Model: "inherit"`），强制 `Blocking`／`Advisory` 分级、原审阅会话定向返修复核（防抽卡重审）与无子代理宿主的诚实自查降级声明。
+- **期次与双审领域建模**：`GLOSSARY.md` 新增 `期次`、`跨线伴生票`、`期次总览票`、`输出报告`、`阶段启动 Goal`、`阶段授权`、`暂行方案`、`收尾双审`、`固定候选` 与 `调参熔断` 词条；新增 `docs/adr/0002-phase-kickoff-and-dual-review-split.md` 记录个人北桥与 `Matre` 南桥职责双轨分治取舍。
+
+### 调整
+
+- **文档初始化升级为双档自适应治理基线**：`repository-docs-bootstrap` 按仓库真实规模区分「轻量单线档」与「多期演进工程档」，吸收 `000` 期次总览四层防流水、单票与同目录 `<唯一编号>-输出报告.md` 分离（无交付禁预建空报告）、阶段授权随合入自动失效 vs 暂行方案到期复评、开发期零死兼容可选声明及导航入口 `维护/更新` 元信息；`docs-integrity-audit` 同步新增导航页带日期进度播报、过期临时授权滞留与空占位报告审计项。
+- **收尾固定候选与长程止损熔断纪律**：`phase-acceptance` 强制期末组合回归、打包冒烟与双审绑定同一固定候选版本／SHA 并补充合入后 6 步结项归档回收清单；`review-mat` 明确非视觉改动免视觉审阅防过度流程化并要求列出亲自读图路径清单；`implement-mat`、`hunt-mat` 与 `evidence-based-validation` 统一接入“改前亲读完整函数签名与默认参数、L1→L2→L3 漏斗与守护热驻、连续 2 轮无进展停手查调用链、同一根因连续 3 轮调参熔断（硬红线报阻塞／边缘极限保全转已知限制）”。
+
+### 修复
+
+- **分组验收清单冻结接缝修复**：将 `scripts/workflow_eval.py` 中 `## 验收清单` 结束边界收紧为同级／上级标题 `^#{1,2}\s+`，将清单内 `###` 分组子标题一并纳入冻结序列并拒绝混入非勾选文本，同时将单票模板中的 `未覆盖边界` 移出 `## 验收清单`，消除带子标题票据被静默漏检的风险。
+- **更新日志强制脱敏、特殊段去空占位与并行版本号规范**：在 `changelog-writer` 与 `changelog-writer-mat` 前置强制脱敏红线（核对 `.gitignore` 严防泄露会话状态、本机／用户信息及私有未公开文档或论文预案），废除特殊段落无内容强制写“无”占位的旧规（改为按需启用、无则省略），并补齐多线并行修饰短后缀版本号 `vX.Y.Z-<short-slug>` 及合入主干时支线双日志整块保留规范。
+
+### 文档与技术
+
+- **清单对账与检查器加固**：全仓更新为 21 份源码（`own` 12／`-mos` 3／`-mat` 6），四档同步为 `own` 12／`recommended` 45／`all` 64／`For MAT` 33（母集 `28 + 5 + 3 + 9 = 45` 完整闭合）；`scripts/check_repo.py` 新增本机路径防泄扫描、改写包 `UPSTREAM.md`／许可证校验、`for-mat.json` 母集对账与治理入口防日期流水播报检查，21 个 `SKILL.md` 前 40 行红线与 138 条本地链接／锚点校验全绿。
+
+### 文件变更表
+
+| 文件／目录 | 变更 |
+|:-----|:-----|
+| `skills/phase-kickoff/` | **新增** — 原创期次立项五步建档技能、四件套标准模板、`openai.yaml` 与评测集 |
+| `skills/code-review-mos/` | **新增** — 个人北桥独立收尾双审技能（代码整审＋按需视觉读图门禁）、MIT 溯源与评测集 |
+| `GLOSSARY.md`、`docs/adr/0002-phase-kickoff-and-dual-review-split.md` | 扩展 10 项期次治理与双审术语，新增南北桥立项与双审分治 ADR |
+| `skills/repository-docs-bootstrap/`、`skills/docs-integrity-audit/` | 升级轻量／多期双档治理骨架，补入总览防流水、报告分离、临时权限生命周期与入口播报审计 |
+| `skills/{phase-acceptance,review-mat,implement-mat,hunt-mat,evidence-based-validation}/` | 补齐固定候选冻结、双审读图路径留痕、亲读函数签名、2 轮止损与 3 轮同根因调参熔断 |
+| `skills/{changelog-writer,changelog-writer-mat}/` | 前置公开日志强制脱敏与禁混会话状态红线，废除特殊段“无”字占位，新增 `vX.Y.Z-<short-slug>` 与整块合流规则 |
+| `manifests/*.json`、`evals/activation.json`、`scripts/{check_repo,workflow_eval}.py` | `recommended` 切换 `code-review-mos` 并纳入 `phase-kickoff`（`12 / 45 / 64 / 33`），支持 `###` 分组清单冻结并新增防泄与对账断言 |
+| `README.md`、`docs/*.md`、`CHANGELOG.md`、`CHANGELOG.txt` | 同步 21 份源码导航、四档配比、许可归属与版本记录 |
+
+---
+
 ## v0.12.0 (2026-12-08 01:30)
 
 ### 调整

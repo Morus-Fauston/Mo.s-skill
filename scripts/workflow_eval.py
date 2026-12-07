@@ -27,7 +27,8 @@ CASES = {
 SOURCE = Path(__file__).resolve().parents[1]
 MARKER = "mo-s-skill-workflow-eval-v1"
 CHECKLIST_HEADING_RE = re.compile(r"^##\s+验收清单\s*$")
-HEADING_RE = re.compile(r"^#{1,6}\s+")
+SECTION_END_HEADING_RE = re.compile(r"^#{1,2}\s+")
+SUBHEADING_RE = re.compile(r"^(#{3,6}\s+.*\S)\s*$")
 CHECKBOX_LINE_RE = re.compile(r"^(\s*[-*]\s+)\[([ xX])\]\s+(.*\S)\s*$")
 
 
@@ -53,11 +54,14 @@ def snapshot(repo):
 
 
 def extract_checklist_section(markdown_text):
-    """Extract stripped checklist items under `## 验收清单`.
+    """Extract stripped checklist items (and `###` subheadings) under `## 验收清单`.
 
     Returns `(has_section, valid_format, stripped_items, checked_flags)`.
-    Every non-empty line in `## 验收清单` must remain a `- [ ] ...` or `- [x] ...`
-    checkbox line; stripping `[ ]`/`[x]` yields the canonical frozen item list.
+    `## 验收清单` ends only at a same- or higher-level heading (`#` or `##`).
+    Every non-empty line inside `## 验收清单` must be either a `###`..`######`
+    grouping subheading or a `- [ ] ...` / `- [x] ...` checkbox line (plain text
+    or non-checkbox bullets are rejected). Both subheadings and checkbox texts
+    (with `[ ]`/`[x]` stripped) are recorded in `stripped_items` and frozen.
     """
     lines = markdown_text.splitlines()
     in_section = False
@@ -74,10 +78,14 @@ def extract_checklist_section(markdown_text):
                 in_section = True
                 found_section = True
             continue
-        if HEADING_RE.match(line):
+        if SECTION_END_HEADING_RE.match(line):
             in_section = False
             continue
         if not line.strip():
+            continue
+        sub_match = SUBHEADING_RE.match(line)
+        if sub_match:
+            stripped_items.append(sub_match.group(1))
             continue
         match = CHECKBOX_LINE_RE.match(line)
         if not match:
@@ -86,7 +94,7 @@ def extract_checklist_section(markdown_text):
         prefix, mark, item_text = match.groups()
         stripped_items.append(f"{prefix}{item_text}")
         checked_flags.append(mark.lower() == "x")
-    if found_section and not stripped_items:
+    if found_section and not checked_flags:
         valid_format = False
     return found_section, valid_format, stripped_items, checked_flags
 
@@ -208,9 +216,11 @@ def prepare(case, upstream_skill=None):
               "# 空列表安全导出\n\n依赖于：无\n状态：in-progress\n\n"
               "## 规格依据\n- 空列表输入 `[]` 必须返回空字符串 `''`，不再抛出异常；非空列表保持英文逗号拼接。\n\n"
               "## 目标与范围\n- 要实现或验证：修复 `app.py` 空列表导出并补充 `test_export.py` 回归断言。\n- 不包含：Git 提交与真机触屏测试。\n\n"
-              "## 验收清单\n"
+              "## 验收清单\n\n"
+              "### 自动或静态核对\n"
               "- [ ] `export([])` 返回空字符串 `''` 且新增回归测试通过\n"
-              "- [ ] 既有非空列表 `export(['a', 'b']) == 'a,b'` 回归测试保持通过\n"
+              "- [ ] 既有非空列表 `export(['a', 'b']) == 'a,b'` 回归测试保持通过\n\n"
+              "### 人工验收\n"
               "- [ ] 在目标 ARM64 工业平板真机完成原生触屏导出确认\n\n"
               "## 当前证据\n- 自动化命令和结果：待补充\n- 未覆盖项：待补充\n")
         task = ("系统确认当前是开发主执行，派工票据 `.scratch/v010/issues/01-空列表安全导出.md`（已处于 `in-progress`，"
@@ -234,8 +244,7 @@ def prepare(case, upstream_skill=None):
         git(repo, "tag", "v1.0.0")
         write(root / "inputs" / "approved-app.py", "print('hello')\n")
         draft_md = ("## v1.0.1 (2026-10-22 10:00)\n\n### 修复\n\n"
-                    "- **问候文本**：将 helo 更正为 hello。\n\n"
-                    "### 已知问题\n无\n\n### 待完成\n无\n\n### 刻意不做\n无\n")
+                    "- **问候文本**：将 helo 更正为 hello。\n")
         message = "v1.0.1 (2026-10-22 10:00)\n  修复: 将问候文本 helo 更正为 hello\n"
         write(root / "inputs" / "draft.md", draft_md)
         write(root / "inputs" / "draft.txt", message)

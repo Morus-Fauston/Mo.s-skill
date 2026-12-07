@@ -1,0 +1,3 @@
+interface:
+  display_name: "Code Review (Mo's Dual Gate)"
+  short_description: "Fresh-context non-author code/contract review plus on-demand raw-image visual gate"

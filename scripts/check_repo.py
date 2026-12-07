@@ -29,6 +29,9 @@ STALE_LOCAL_PATHS = (
     "skills/mat-changelog-writer",
     "skills/hunt/",
 )
+DATED_BROADCAST_RE = re.compile(r"^\d{4}-\d{2}-\d{2}.*(?:更新|最新|建票|已启动)", re.M)
+PRIVATE_MACHINE_LEAK_RE = re.compile(r"(?:[A-Za-z]:\\Users\\|/Users/[A-Za-z0-9._-]+/|[dD]:\\Git\\|[dD]:/Git/)")
+OWNED_MAT_SKILLS = {"changelog-writer-mat"}
 LINK_RE = re.compile(r"\[[^\]]+\]\(<?([^)>]+)>?\)")
 HTML_ID_RE = re.compile(r'<a\s+id=["\']([^"\']+)["\']\s*>', re.I)
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.M)
@@ -132,6 +135,18 @@ def check_skills(errors):
                 f"FIX: Tighten or hoist core redlines so the entire section finishes on or before line {MAX_REDLINE_END_LINE} to survive compaction."
             )
 
+        if (name.endswith("-mos") or (name.endswith("-mat") and name not in OWNED_MAT_SKILLS)):
+            if not (sdir / "UPSTREAM.md").is_file():
+                errors.append(
+                    f"skills/{name}/UPSTREAM.md: Missing upstream attribution file. "
+                    "FIX: Add `UPSTREAM.md` documenting upstream source commit and license."
+                )
+            if not ((sdir / "LICENSE").is_file() or (sdir / "LICENSE.txt").is_file()):
+                errors.append(
+                    f"skills/{name}/LICENSE*: Missing upstream license file. "
+                    "FIX: Include `LICENSE` or `LICENSE.txt` matching upstream terms."
+                )
+
         efile = sdir / "evals" / "evals.json"
         if not efile.is_file():
             errors.append(f"skills/{name}/evals/evals.json: Missing evaluation suite. FIX: Add `evals/evals.json` with realistic scenarios.")
@@ -196,6 +211,14 @@ def check_manifests(owned, mos, mat, errors):
             f"manifests/for-mat.json: `-mat` skill(s) {sorted(missing_mat)} missing from `entries`. "
             "FIX: Register all `-mat` skills in `manifests/for-mat.json`."
         )
+    rec_total = len(rec_locals) + sum(len(pkg["skills"]) for pkg in rec.get("packages", []))
+    fmat_accounted = len(fmat.get("entries", [])) + len(fmat.get("excluded", []))
+    if rec_total != fmat_accounted:
+        errors.append(
+            f"manifests/for-mat.json: Mother-set accounting mismatch (`recommended` has {rec_total}, "
+            f"but `for-mat` entries + excluded = {fmat_accounted}). "
+            "FIX: Account for every `recommended` item in `for-mat.json` (`entries` or `excluded`)."
+        )
 
     all_used = json.loads(all_path.read_text(encoding="utf-8"))
     act = json.loads(act_path.read_text(encoding="utf-8"))
@@ -233,11 +256,22 @@ def check_markdown_links(errors):
         raw = mf.read_text(encoding="utf-8")
         stripped = re.sub(r"```.*?```", "", raw, flags=re.S)
         no_urls = re.sub(r"https?://[^\s)>]+", "", stripped)
+        if PRIVATE_MACHINE_LEAK_RE.search(raw):
+            errors.append(
+                f"{rel_mf}: Contains local machine/user path leak. "
+                "FIX: Desensitize absolute user/workspace paths before committing."
+            )
         for stale in STALE_LOCAL_PATHS:
             if stale in no_urls:
                 errors.append(
                     f"{rel_mf}: Contains retired directory path `{stale}`. "
                     "FIX: Update reference to three-suffix path (`handoff-mat`, `changelog-writer-mat`, or `hunt-mat`)."
+                )
+        if mf in (ROOT / "README.md", ROOT / "GLOSSARY.md") or mf.parent == (ROOT / "docs"):
+            if DATED_BROADCAST_RE.search(stripped):
+                errors.append(
+                    f"{rel_mf}: Entry/governance document contains dated execution broadcast line. "
+                    "FIX: Keep entry docs timeless; record dated progress in `CHANGELOG` or scratch reports."
                 )
         for raw_target in LINK_RE.findall(stripped):
             if raw_target.startswith(("http://", "https://", "mailto:", "conversation://", "file://")):
@@ -259,6 +293,13 @@ def check_markdown_links(errors):
                         f"FIX: Match an existing heading slug or `<a id=\"{frag}\"></a>` in `{target.relative_to(ROOT).as_posix()}`."
                     )
             checked += 1
+    for log_name in ("CHANGELOG.md", "CHANGELOG.txt"):
+        log_path = ROOT / log_name
+        if log_path.is_file() and PRIVATE_MACHINE_LEAK_RE.search(log_path.read_text(encoding="utf-8")):
+            errors.append(
+                f"{log_name}: Contains local machine/user path leak. "
+                "FIX: Desensitize absolute user/workspace paths in changelog entries."
+            )
     return checked
 
 

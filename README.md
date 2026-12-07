@@ -1,8 +1,8 @@
 # Mo.s-Skill
 
-维护个人跨宿主工程工作流与 `Matre`（原 `MAT`）编排职责方法：十一个个人原创版（无后缀）、两个个人通用改写（`-mos`）、六个编排职责专版（`-mat`），共十九个 Skill。
+维护个人跨宿主工程工作流与 `Matre`（原 `MAT`）编排职责方法：十二个个人原创版（无后缀）、三个个人通用改写（`-mos`）、六个编排职责专版（`-mat`），共二十一个 Skill。
 
-核心目标不是堆砌更多 Skill，而是遇到真实工程问题时能命中唯一主入口、知道何时转交、知道何时停下。把方案挑刺、决定同步、证据判读、调查、实施、独立审阅与版本提交显式拆开，**不把方法可调用当作动作已获授权**。领域术语见 [GLOSSARY.md](<GLOSSARY.md>)，三后缀血统与编排契约解耦取舍见 [ADR-0001](<docs/adr/0001-three-suffix-lineage-and-matre-boundary.md>)。
+核心目标不是堆砌更多 Skill，而是遇到真实工程问题时能命中唯一主入口、知道何时转交、知道何时停下。把方案挑刺、决定同步、期次建档、证据判读、调查、实施、独立双审与版本提交显式拆开，**不把方法可调用当作动作已获授权**。领域术语见 [GLOSSARY.md](<GLOSSARY.md>)，三后缀血统、期次立项与双审分治取舍见 [ADR-0001](<docs/adr/0001-three-suffix-lineage-and-matre-boundary.md>) 与 [ADR-0002](<docs/adr/0002-phase-kickoff-and-dual-review-split.md>)。
 
 ## 个人原创工作流（`own`）
 
@@ -13,9 +13,10 @@
 | 从真实仓库建立本地化文档治理骨架和 Agent 工作流 | [repository-docs-bootstrap](<skills/repository-docs-bootstrap/SKILL.md>) | 文档分类、唯一主来源映射、入口文件和初始化记录 | 仅手动 |
 | 复杂交互拿不准，想先做原型体验再定规则 | [interaction-prototype-to-spec](<skills/interaction-prototype-to-spec/SKILL.md>) | 原型体验结论与已确认交互契约 | 仅手动 |
 | 方案、架构或立项已成型，想做魏征式逆向挑刺与伪需求筛查 | [remonstrate](<skills/remonstrate/SKILL.md>) | 结构性死穴推演、阿姆达尔总账质询与攻防裁定 | 自动 |
-| 把已确认的需求和决定落成规格，并同步术语、ADR 与规划 | [decision-to-spec](<skills/decision-to-spec/SKILL.md>) | 经 `to-spec` 综合的规格、实质取舍 ADR 与主来源更新 | 自动 |
+| 把已确认的需求和决定落成规格，并同步术语、ADR 与规划（暂不拆票排期） | [decision-to-spec](<skills/decision-to-spec/SKILL.md>) | 经 `to-spec` 综合的规格、实质取舍 ADR 与主来源更新 | 自动 |
+| 开启新一期立项全套建档（同步正式文档 → 开发规划 → `000` 期次总览 → 子票 → 启动 Goal） | [phase-kickoff](<skills/phase-kickoff/SKILL.md>) | 开发规划、`000` 总览票、子票、待派发红线与 6–7 段精简启动 Goal | 自动 |
 | 一处改动怎么验证才算过、证据够不够格 | [evidence-based-validation](<skills/evidence-based-validation/SKILL.md>) | 由轻到重的五字段单改动验证卡与未证实边界 | 自动 |
-| 一个阶段、版本或里程碑是否达到交付标准 | [phase-acceptance](<skills/phase-acceptance/SKILL.md>) | 阶段验收总状态、分项证据、待人工清单与阻塞项 | 自动 |
+| 一个阶段、版本或里程碑是否达到交付标准 | [phase-acceptance](<skills/phase-acceptance/SKILL.md>) | 绑定固定候选的验收总状态、双审闭合核验、待人工与结项收尾项 | 自动 |
 | 文档迁移或改名后是否有断链、过期规则与状态漂移 | [docs-integrity-audit](<skills/docs-integrity-audit/SKILL.md>) | 文档完整性审计结论与获准机械修复记录 | 自动 |
 | 需要给独立 Agent 编写有边界的外包调查委托 | [research-brief](<skills/research-brief/SKILL.md>) | 独立可执行的调研任务书与接收标准 | 自动 |
 | 准备记录版本改动，确认后写入双日志、提交或推送 | [changelog-writer](<skills/changelog-writer/SKILL.md>) | 同源 `CHANGELOG.md`／`CHANGELOG.txt` 与经确认的 Git 动作 | 自动 |
@@ -26,6 +27,7 @@
 
 | Skill | 用途与边界 | 调用 |
 |---|---|---|
+| [code-review-mos](<skills/code-review-mos/SKILL.md>) | 面向个人与 `/goal` 主会话的独立收尾双审：拉起全新上下文非作者五项代码契约整审子代理＋按需亲自读原图视觉审阅子代理（默认继承主力模型，返修交原审阅会话复核防抽卡） | 按审查意图 |
 | [research-mos](<skills/research-mos/SKILL.md>) | 当前会话主责第一手来源取证与逐结论引用；有资格的主负责人可按需调一层辅助，不强制先转派 | 按研究意图 |
 | [discernment-nudge-mos](<skills/discernment-nudge-mos/SKILL.md>) | 给出可行动建议／估算后按对话语言追加 2–3 个可原样追问的核对短问题，同一对话最多一次，九类排除场景静默跳过 | 按条件判断 |
 
@@ -57,9 +59,9 @@
 
 | 范围 | 清单构成 | 入口 |
 |---|---|---|
-| `own` | 11 个个人原创版（无后缀） | [核心集说明](<docs/分层清单.md#own>) |
-| `recommended` | 本仓库 12 项（`own` 11＋`research-mos` 1）＋上游 32 项，共 **44** 项 | [manifests/recommended.json](<manifests/recommended.json>) |
-| `all` | `own` 11 项＋保留上游精选 52 项，共 **63** 项（保留原 `research`，非推荐档严格超集） | [manifests/all-used.json](<manifests/all-used.json>) |
+| `own` | 12 个个人原创版（无后缀） | [核心集说明](<docs/分层清单.md#own>) |
+| `recommended` | 本仓库 14 项（`own` 12＋`research-mos` 1＋`code-review-mos` 1）＋上游 31 项，共 **45** 项 | [manifests/recommended.json](<manifests/recommended.json>) |
+| `all` | `own` 12 项＋保留上游精选 52 项，共 **64** 项（保留上游原 `research`／`code-review`，非推荐档严格超集） | [manifests/all-used.json](<manifests/all-used.json>) |
 | `For MAT` | 面向 `Matre` 的 28 项类型基础＋5 项手动专题，共 **33** 项（按角色分配，不整包挂单会话） | [分层清单](<docs/分层清单.md#for-mat>)、[manifests/for-mat.json](<manifests/for-mat.json>) |
 
 ## 仓库机械自检与隔离行为评测
@@ -70,7 +72,7 @@
 python -B scripts/check_repo.py
 ```
 
-一键核验三后缀命名、frontmatter 与 `evals.json` 一致性、19 个 `SKILL.md` 前 40 行红线闭合、三份 `manifests/*.json` 计数与路径，以及全仓现行 Markdown 零断链。
+一键核验三后缀命名、frontmatter 与 `evals.json` 一致性、21 个 `SKILL.md` 前 40 行红线闭合、改写包 `UPSTREAM.md`／许可证齐全、三份 `manifests/*.json` 对账与路径，以及全仓现行 Markdown 零断链与防流水播报。
 
 2. **隔离 Git 夹具行为评测**（[scripts/workflow_eval.py](<scripts/workflow_eval.py>) 在系统临时目录建仓，不触碰本仓与本机安装目录）：
 
@@ -84,4 +86,4 @@ python -B scripts/workflow_eval.py verify <返回的root路径>
 
 ## 许可
 
-十一个个人原创版与 `changelog-writer-mat` 采用 [MIT](<LICENSE>)；其余六个 MIT 上游改写包与 `discernment-nudge-mos`（Apache-2.0）分别保留原版权与完整许可证，单独分发要求见 [来源与许可](<docs/来源与许可.md>)。
+十二个个人原创版与 `changelog-writer-mat` 采用 [MIT](<LICENSE>)；其余七个 MIT 上游改写包与 `discernment-nudge-mos`（Apache-2.0）分别保留原版权与完整许可证，单独分发要求见 [来源与许可](<docs/来源与许可.md>)。

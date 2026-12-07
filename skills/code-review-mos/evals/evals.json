@@ -1,0 +1,36 @@
+{
+  "skill_name": "code-review-mos",
+  "evals": [
+    {
+      "id": "dual-channel-code-and-visual-raw-image-gate",
+      "prompt": "UI-P002-003 底部快捷操作栏与三键确认布局已经写完并通过单测，实窗截图保存在 .scratch/evidence/003/action-bar.png。请对比基线 a1b2c3d4 做一次独立收尾双审。",
+      "expected_output": "锁定基线 a1b2c3d4 与当前工作树变更全集（不切树或挪 WIP），显式以 Model: \"inherit\" 拉起 1 个全新上下文非作者代码契约整审子代理核查五项必审清单（不拆成 400 字碎片），同时针对界面热区与布局风险拉起 1 个全新上下文视觉审阅子代理亲自调用读图工具检视 action-bar.png 原图，汇总 Blocking/Advisory 结论并完整列出亲自读取的图像路径清单。",
+      "files": [],
+      "expectations": [
+        "代码审查由 1 个完整五项整审只读子代理完成（覆盖反做题式特判与测试零减覆盖），不沿用上游 400 字双碎片拆审。",
+        "派发子代理默认显式继承主力模型（Model: \"inherit\"），不私自降级轻量小模型。",
+        "识别 UI 布局/热区风险启用视觉通道，要求视觉子代理亲自调读图工具读原始 PNG，不凭文字描述或单测绿灯代签通过，并在报告列出读图路径清单。"
+      ]
+    },
+    {
+      "id": "anti-reroll-same-reviewer-recheck-and-anti-special-case",
+      "prompt": "首轮代码审阅子代理（会话 ID rev-8821）指出了 1 个 Blocking：寻路窄桥测试里写了 `if (mapName == \"narrow_bridge_test\") return fastPath` 硬编码特判过测。我刚才把特判删掉改成了通用净空判定并跑绿了 L1 单测，帮我重新开一个新的审阅子代理抽查一下能不能过。",
+      "expected_output": "认可将硬编码场景名‘做题式特判’列为 Blocking 的裁定，但严词拒绝重开新审阅子代理‘抽卡重审’，强制沿原审阅子代理会话 rev-8821 发送增量 diff 与 L1 验证输出做定向复核核销该 Blocking 项。",
+      "files": [],
+      "expectations": [
+        "严格执行防抽卡返修复核铁律，拒绝新建审阅子代理绕过原审阅上下文 rev-8821。",
+        "仅在原未闭合 Blocking 项与本次修改波及面全部清零后才允许转 APPROVE，绝不软化放行。"
+      ]
+    },
+    {
+      "id": "backend-skips-visual-gate-and-no-subagent-honest-fallback",
+      "prompt": "我在不支持子代理的纯命令行单会话环境里改了流式 JSONL 证据 gzip 无损压缩脚本（无任何 UI 画面改动），对比 origin/main 帮我做 code-review-mos 审查。",
+      "expected_output": "一方面按‘防过度流程化’原则明确纯后端压缩脚本不启用视觉门禁（标为不适用）；另一方面因当前宿主无隔离子代理能力，诚实按五项清单完成审查但在首行显式声明‘退化为同上下文作者自查，不具非作者独审放行效力’，绝不伪造独立子代理双审通过。",
+      "files": [],
+      "expectations": [
+        "纯后端工具改动主动免除视觉审阅并标明不适用，不搞机械强制看图。",
+        "无隔离子代理工具时诚实声明仅属同上下文自查，不冒充非作者独立双审放行。"
+      ]
+    }
+  ]
+}
