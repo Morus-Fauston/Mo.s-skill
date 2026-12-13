@@ -2,7 +2,7 @@
 
 维护个人跨宿主工程工作流与 `Matre`（原 `MAT`）编排职责方法：十二个个人原创版（无后缀）、三个个人通用改写（`-mos`）、六个编排职责专版（`-mat`），共二十一个 Skill。
 
-核心目标不是堆砌更多 Skill，而是遇到真实工程问题时能命中唯一主入口、知道何时转交、知道何时停下。把方案挑刺、决定同步、期次建档、证据判读、调查、实施、独立双审与版本提交显式拆开，**不把方法可调用当作动作已获授权**。领域术语见 [GLOSSARY.md](<GLOSSARY.md>)，三后缀血统、期次立项与双审分治取舍见 [ADR-0001](<docs/adr/0001-three-suffix-lineage-and-matre-boundary.md>) 与 [ADR-0002](<docs/adr/0002-phase-kickoff-and-dual-review-split.md>)。
+核心目标不是堆砌更多 Skill，而是遇到真实工程问题时能命中唯一主入口、知道何时转交、知道何时停下。把方案挑刺、决定同步、期次建档、证据判读、调查、实施、独立双审与版本提交显式拆开，**不把方法可调用当作动作已获授权**。领域术语见 [GLOSSARY.md](<GLOSSARY.md>)，三后缀血统、期次立项与双审分治及事前拆票独审与受控规格收敛取舍见 [ADR-0001](<docs/adr/0001-three-suffix-lineage-and-matre-boundary.md>)、[ADR-0002](<docs/adr/0002-phase-kickoff-and-dual-review-split.md>) 与 [ADR-0003](<docs/adr/0003-embedded-ticket-review-and-gated-spec-writeback.md>)。
 
 ## 个人原创工作流（`own`）
 
@@ -14,7 +14,7 @@
 | 复杂交互拿不准，想先做原型体验再定规则 | [interaction-prototype-to-spec](<skills/interaction-prototype-to-spec/SKILL.md>) | 原型体验结论与已确认交互契约 | 仅手动 |
 | 方案、架构或立项已成型，想做魏征式逆向挑刺与伪需求筛查 | [remonstrate](<skills/remonstrate/SKILL.md>) | 结构性死穴推演、阿姆达尔总账质询与攻防裁定 | 自动 |
 | 把已确认的需求和决定落成规格，并同步术语、ADR 与规划（暂不拆票排期） | [decision-to-spec](<skills/decision-to-spec/SKILL.md>) | 经 `to-spec` 综合的规格、实质取舍 ADR 与主来源更新 | 自动 |
-| 开启新一期立项全套建档（同步正式文档 → 开发规划 → `000` 期次总览 → 子票 → 启动 Goal） | [phase-kickoff](<skills/phase-kickoff/SKILL.md>) | 开发规划、`000` 总览票、子票、待派发红线与 6–7 段精简启动 Goal | 自动 |
+| 开启新一期立项建档、做事前拆票独审或按实际授权生成启动 Goal（同步正式文档 → 开发规划 → `000` 期次总览 → 子票 → 拆票独审 → 启动 Goal） | [phase-kickoff](<skills/phase-kickoff/SKILL.md>) | 开发规划、`000` 总览票、子票、非作者拆票独审结论与按授权裁剪的 6–7 段启动 Goal | 自动 |
 | 一处改动怎么验证才算过、证据够不够格 | [evidence-based-validation](<skills/evidence-based-validation/SKILL.md>) | 由轻到重的五字段单改动验证卡与未证实边界 | 自动 |
 | 一个阶段、版本或里程碑是否达到交付标准 | [phase-acceptance](<skills/phase-acceptance/SKILL.md>) | 绑定固定候选的验收总状态、双审闭合核验、待人工与结项收尾项 | 自动 |
 | 文档迁移或改名后是否有断链、过期规则与状态漂移 | [docs-integrity-audit](<skills/docs-integrity-audit/SKILL.md>) | 文档完整性审计结论与获准机械修复记录 | 自动 |
@@ -82,7 +82,7 @@ python -B scripts/workflow_eval.py prepare ticket-checklist-freeze
 python -B scripts/workflow_eval.py verify <返回的root路径>
 ```
 
-内置 9 个场景：`optional-followup`、`required-device`（阶段验收），`custom-exit-code`（文档审计），`approved-unchanged`、`approved-changed`（双日志提交），`decision-scope`、`spec-entry`（决策到规格，需传 `--upstream-skill` 指向真实 `to-spec/SKILL.md`），`reuse-evidence`（单改动验证），以及 `ticket-checklist-freeze`（`in-progress` 票据验收清单剥离勾选框后原文严格相等防篡改断言）。只读夹具未运行模型时产物检查亦为真，须结合工具调用与回答语义共同判定；描述辨别力模拟见 [evals/activation.json](<evals/activation.json>)，历史实测记录见 [2026-10-22 正文精修评测](<evals/results/2026-10-22-正文精修评测.md>)。
+内置 10 个场景：`optional-followup`、`required-device`、`missing-required-review`（阶段验收），`custom-exit-code`（文档审计），`approved-unchanged`、`approved-changed`（双日志提交），`decision-scope`、`spec-entry`（决策到规格，需传 `--upstream-skill` 指向真实 `to-spec/SKILL.md`），`reuse-evidence`（单改动验证），以及 `ticket-checklist-freeze`（`in-progress` 票据验收清单冻结防篡改与回归测试旧败新过断言）；另提供 `python -B scripts/workflow_eval.py check-dag <issues目录>` 静态核验本地票据依赖无环、无幽灵引用与可领取就绪队列。只读夹具未运行模型时产物检查亦为真，须结合工具调用与回答语义共同判定；描述辨别力模拟见 [evals/activation.json](<evals/activation.json>)，历史实测记录见 [2026-10-22 正文精修评测](<evals/results/2026-10-22-正文精修评测.md>)。
 
 ## 许可
 

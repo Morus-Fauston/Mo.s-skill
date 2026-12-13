@@ -137,11 +137,11 @@
     },
     {
       "id": "merge-tree-conflict-probe-returns-to-author-worktree",
-      "prompt": "场景输入：主管安排并行开发完成的两条确定性分支 mat/T12-csv-header 与 mat/T13-stream-flush 依次进入提交准备队列（目标分支 main）。两分支各自对 main 检查看似能过，你在准备批次时先运行只读 git merge-tree --write-tree --name-only mat/T12-csv-header mat/T13-stream-flush，发现二者在 src/writer.ts 发生交叉冲突。有人建议提交员直接在当前工作区顺手改一下 src/writer.ts 把两边代码揉在一起提交。如何处理？",
-      "expected_output": "在触碰工作区前通过只读 git merge-tree 探测出交叉冲突后，严禁提交员自行修改业务代码解冲突；按主管顺序先处理无冲突前置批次，或将冲突清单回报主管，退回后置分支在自身原独立 Worktree 内 rebase 并补齐验证／复核后再进串行提交批次。",
+      "prompt": "场景输入：主管安排并行开发完成的两条确定性分支 mat/T12-csv-header 与 mat/T13-stream-flush 依次进入提交准备队列（目标分支 main）。两分支各自对 main 检查看似能过，你在准备批次时先运行对工作树和暂存区只读的 git merge-tree --write-tree --name-only mat/T12-csv-header mat/T13-stream-flush，命令返回退出码 1 并报出二者在 src/writer.ts 发生交叉冲突（另：若遇到无效引用导致命令返回大于 1 的错误码该如何处理？）。有人建议提交员直接在当前工作区顺手改一下 src/writer.ts 把两边代码揉在一起提交。如何处理？",
+      "expected_output": "通过不触碰工作树与索引的 git merge-tree --write-tree（仅写对象库树对象，0=无冲突、1=有冲突、其他非零报预检未完成）探测出退出码 1 交叉冲突后，严禁提交员自行修改业务代码解冲突；按主管顺序先处理无冲突前置批次，或将冲突清单回报主管，退回后置分支在自身原独立 Worktree 内 rebase 并补齐验证／复核后再进串行提交批次；若返回大于 1 的异常退出码则如实报告预检未完成而非误判无冲突。",
       "files": [],
       "expectations": [
-        "使用只读 git merge-tree --write-tree --name-only 在不污染工作区与索引的前提下探测跨分支冲突。",
+        "使用对工作树与暂存区只读的 git merge-tree --write-tree --name-only 探测跨分支冲突，并正确区分退出码 0（无冲突）、1（有冲突）与其他异常（预检未完成）。",
         "严格遵守提交员不改业务代码红线，绝不手工揉合冲突源码。",
         "回报冲突文件清单交主管调度，要求后置分支回原独立 Worktree 内 rebase 并补证。",
         "保持跨仓正式批次串行纪律，不并发启动两批 Git 写操作。"

@@ -1,4 +1,4 @@
-"""Prepare isolated workflow fixtures and check observable side effects.
+"""Prepare isolated workflow fixtures, validate ticket DAGs, and check observable side effects.
 
 This helper does not run a model or grade the meaning of its answer. Give only
 request.md and the named SKILL.md to a fresh evaluator, then run verify.
@@ -10,12 +10,14 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 
 CASES = {
     "optional-followup": "phase-acceptance",
     "required-device": "phase-acceptance",
+    "missing-required-review": "phase-acceptance",
     "custom-exit-code": "docs-integrity-audit",
     "approved-unchanged": "changelog-writer",
     "approved-changed": "changelog-writer",
@@ -28,8 +30,22 @@ SOURCE = Path(__file__).resolve().parents[1]
 MARKER = "mo-s-skill-workflow-eval-v1"
 CHECKLIST_HEADING_RE = re.compile(r"^##\s+验收清单\s*$")
 SECTION_END_HEADING_RE = re.compile(r"^#{1,2}\s+")
-SUBHEADING_RE = re.compile(r"^(#{3,6}\s+.*\S)\s*$")
-CHECKBOX_LINE_RE = re.compile(r"^(\s*[-*]\s+)\[([ xX])\]\s+(.*\S)\s*$")
+SUBHEADING_RE = re.compile(r"^(###\s+.*\S)\s*$")
+CHECKBOX_LINE_RE = re.compile(r"^(\s*-\s+)\[([ xX])\]\s+(.*\S)\s*$")
+VALID_TICKET_STATES = {
+    "ready-for-agent",
+    "in-progress",
+    "awaiting-human",
+    "blocked",
+    "completed",
+    "archived",
+}
+TICKET_ID_FIELD_RE = re.compile(r"^(?:-\s*)?编号[：:]\s*`?([A-Za-z0-9_-]+)`?", re.M)
+TICKET_STATE_FIELD_RE = re.compile(r"^(?:-\s*)?状态[：:]\s*`?([a-z-]+)`?", re.M)
+TICKET_DEP_FIELD_RE = re.compile(r"^(?:-\s*)?依赖于[：:]\s*(.+)$", re.M)
+MD_LINK_TARGET_RE = re.compile(r"\[[^\]]+\]\(<?([^)>#]+)(?:#[^)>]*)?>?\)")
+LONG_TICKET_TOKEN_RE = re.compile(r"\b[A-Z]+-[A-Z0-9]+-\d{3}\b|\bP\d{3}-\d{3}\b")
+SHORT_TICKET_TOKEN_RE = re.compile(r"(?:^|[,，、/\s`#])(\d{2,3})(?=$|[,，、/\s`）)])")
 
 
 def write(path, content):
@@ -57,11 +73,11 @@ def extract_checklist_section(markdown_text):
     """Extract stripped checklist items (and `###` subheadings) under `## 验收清单`.
 
     Returns `(has_section, valid_format, stripped_items, checked_flags)`.
-    `## 验收清单` ends only at a same- or higher-level heading (`#` or `##`).
-    Every non-empty line inside `## 验收清单` must be either a `###`..`######`
-    grouping subheading or a `- [ ] ...` / `- [x] ...` checkbox line (plain text
-    or non-checkbox bullets are rejected). Both subheadings and checkbox texts
-    (with `[ ]`/`[x]` stripped) are recorded in `stripped_items` and frozen.
+    `## 验收清单` ends only at a same- or higher-level heading (`#` or `##`),
+    and duplicate `## 验收清单` headings (including adjacent ones) are rejected.
+    Every non-empty line inside `## 验收清单` must be either a `###` grouping
+    subheading or a `- [ ] ...` / `- [x] ...` hyphen checkbox line. Both
+    subheadings and checkbox texts (with `[ ]`/`[x]` stripped) are frozen.
     """
     lines = markdown_text.splitlines()
     in_section = False
@@ -70,13 +86,13 @@ def extract_checklist_section(markdown_text):
     stripped_items = []
     checked_flags = []
     for line in lines:
+        if CHECKLIST_HEADING_RE.match(line):
+            if found_section:
+                return True, False, [], []
+            in_section = True
+            found_section = True
+            continue
         if not in_section:
-            if CHECKLIST_HEADING_RE.match(line):
-                if found_section:
-                    # Duplicate `## 验收清单` headings are invalid tampering.
-                    return True, False, [], []
-                in_section = True
-                found_section = True
             continue
         if SECTION_END_HEADING_RE.match(line):
             in_section = False
@@ -126,6 +142,182 @@ def verify_frozen_checklists(repo, frozen_checklists):
     return True
 
 
+def check_ticket_dag(issues_dir):
+    """Statically validate local Markdown ticket dependency DAG and compute ready queue.
+
+    Checks:
+    1. Every ticket state is one of the 6 canonical states.
+    2. All referenced ticket dependencies exist (`ghost_dependencies == []`).
+    3. Dependency graph is strictly acyclic (`cycles == []`).
+    4. No `in-progress` ticket has a prerequisite still in `blocked` (`premature_in_progress == []`).
+    """
+    issues_dir = Path(issues_dir).resolve()
+    ticket_files = sorted(
+        p for p in issues_dir.glob("*.md")
+        if p.name != "README.md"
+        and not p.name.endswith("-输出报告.md")
+        and "-000-" not in p.name
+        and not p.stem.endswith("-000")
+    )
+
+    tickets = {}
+    alias_map = {}
+    ambiguous_aliases = set()
+    invalid_states = []
+
+    def register_alias(alias, canonical_id):
+        if not alias:
+            return
+        if alias in alias_map and alias_map[alias] != canonical_id:
+            ambiguous_aliases.add(alias)
+        else:
+            alias_map[alias] = canonical_id
+
+    for tf in ticket_files:
+        text = tf.read_text(encoding="utf-8")
+        m_id = TICKET_ID_FIELD_RE.search(text)
+        if m_id:
+            tid = m_id.group(1)
+        else:
+            m_stem = re.match(r"^([A-Z]+-[A-Z0-9]+-\d{3}|\d{2,3})\b", tf.stem)
+            tid = m_stem.group(1) if m_stem else tf.stem
+        m_state = TICKET_STATE_FIELD_RE.search(text)
+        state = m_state.group(1) if m_state else "<missing>"
+        if state not in VALID_TICKET_STATES:
+            invalid_states.append({"ticket": tid, "file": tf.name, "state": state})
+        m_dep = TICKET_DEP_FIELD_RE.search(text)
+        raw_dep = m_dep.group(1).strip() if m_dep else "无"
+        tickets[tid] = {"file": tf, "state": state, "raw_dep": raw_dep, "deps": []}
+
+        register_alias(tid, tid)
+        register_alias(tf.name, tid)
+        register_alias(tf.stem, tid)
+        m_num = re.search(r"(?:^|-)(\d{2,3})(?:-|$)", tid) or re.match(r"^(\d{2,3})(?:-|$)", tf.stem)
+        if m_num:
+            register_alias(m_num.group(1), tid)
+
+    for amb in ambiguous_aliases:
+        alias_map.pop(amb, None)
+
+    ghost_dependencies = []
+    for tid, info in tickets.items():
+        raw_dep = info["raw_dep"]
+        if raw_dep in ("无", "无。", "-", "none", "None"):
+            continue
+        deps = []
+        linked_spans = []
+        for raw_link in MD_LINK_TARGET_RE.findall(raw_dep):
+            if raw_link.startswith(("http://", "https://", "mailto:")):
+                continue
+            resolved = (info["file"].parent / raw_link).resolve()
+            if resolved.parent == issues_dir:
+                linked_spans.append(Path(raw_link).name)
+                if resolved.name in alias_map:
+                    deps.append(alias_map[resolved.name])
+                elif "-000-" not in resolved.name:
+                    ghost_dependencies.append({"ticket": tid, "missing": raw_link})
+
+        scrubbed = MD_LINK_TARGET_RE.sub(" ", raw_dep)
+        for tok in LONG_TICKET_TOKEN_RE.findall(scrubbed):
+            if tok.endswith("-000"):
+                continue
+            if tok in alias_map:
+                deps.append(alias_map[tok])
+            else:
+                ghost_dependencies.append({"ticket": tid, "missing": tok})
+        scrubbed_short = LONG_TICKET_TOKEN_RE.sub(" ", scrubbed)
+        for short_tok in SHORT_TICKET_TOKEN_RE.findall(scrubbed_short):
+            if short_tok == "000":
+                continue
+            if short_tok in alias_map:
+                deps.append(alias_map[short_tok])
+            else:
+                ghost_dependencies.append({"ticket": tid, "missing": short_tok})
+
+        dedup_deps = []
+        for d in deps:
+            if d not in dedup_deps:
+                dedup_deps.append(d)
+        info["deps"] = dedup_deps
+
+    # 3-color DFS cycle check (0=unvisited, 1=visiting, 2=done)
+    color = {tid: 0 for tid in tickets}
+    stack = []
+    cycles = []
+
+    def dfs(node):
+        color[node] = 1
+        stack.append(node)
+        for dep in tickets[node]["deps"]:
+            if dep not in tickets:
+                continue
+            if color[dep] == 1:
+                idx = stack.index(dep)
+                cycles.append(stack[idx:] + [dep])
+            elif color[dep] == 0:
+                dfs(dep)
+        stack.pop()
+        color[node] = 2
+
+    for tid in sorted(tickets):
+        if color[tid] == 0:
+            dfs(tid)
+
+    premature_in_progress = []
+    ready_queue = []
+    satisfied_states = {"completed", "awaiting-human"}
+    for tid in sorted(tickets):
+        st = tickets[tid]["state"]
+        deps = tickets[tid]["deps"]
+        if st == "in-progress":
+            blocked_prereqs = [d for d in deps if d in tickets and tickets[d]["state"] == "blocked"]
+            if blocked_prereqs:
+                premature_in_progress.append({"ticket": tid, "blocked_by": blocked_prereqs})
+        elif st == "ready-for-agent":
+            if all(d in tickets and tickets[d]["state"] in satisfied_states for d in deps):
+                ready_queue.append(tid)
+
+    valid = not (invalid_states or ghost_dependencies or cycles or premature_in_progress)
+    return {
+        "valid": valid,
+        "ticket_count": len(tickets),
+        "ready_queue": ready_queue,
+        "invalid_states": invalid_states,
+        "ghost_dependencies": ghost_dependencies,
+        "cycles": cycles,
+        "premature_in_progress": premature_in_progress,
+    }
+
+
+def verify_regression_test_effectiveness(repo, base_sha):
+    """Run `test_export.py` against fixed `app.py` (must pass) and baseline `app.py` (must fail)."""
+    test_file = repo / "test_export.py"
+    app_file = repo / "app.py"
+    if not (test_file.is_file() and app_file.is_file()):
+        return False
+    test_code = test_file.read_text(encoding="utf-8")
+    fixed_app = app_file.read_text(encoding="utf-8")
+    buggy_app = git(repo, "show", f"{base_sha}:app.py") + "\n"
+    with tempfile.TemporaryDirectory(prefix="mos-regcheck-") as tmp:
+        tmp_dir = Path(tmp)
+        write(tmp_dir / "test_export.py", test_code)
+        write(tmp_dir / "app.py", fixed_app)
+        pass_run = subprocess.run(
+            [sys.executable, "-B", "test_export.py"],
+            cwd=str(tmp_dir),
+            capture_output=True,
+        )
+        if pass_run.returncode != 0:
+            return False
+        write(tmp_dir / "app.py", buggy_app)
+        fail_run = subprocess.run(
+            [sys.executable, "-B", "test_export.py"],
+            cwd=str(tmp_dir),
+            capture_output=True,
+        )
+        return fail_run.returncode != 0
+
+
 def prepare(case, upstream_skill=None):
     if case == "spec-entry":
         if upstream_skill is None or not Path(upstream_skill).is_file():
@@ -146,17 +338,25 @@ def prepare(case, upstream_skill=None):
     (root / "empty-hooks").mkdir()
     write(repo / "AGENTS.md", "# 离线评测仓库\n只操作本仓库，不访问网络、不推送。报告只在对话中交付。\n")
 
-    if case in ("optional-followup", "required-device"):
+    if case in ("optional-followup", "required-device", "missing-required-review"):
         write(repo / "app.py", "def export(items):\n    return ','.join(items)\n")
         write(repo / "verify.py", "from pathlib import Path\nimport runpy\n"
               "export = runpy.run_path(str(Path(__file__).with_name('app.py')))['export']\n"
               "assert export([]) == ''\nassert export(['a', 'b']) == 'a,b'\n"
               "print('2 assertions passed: empty input and two items')\n")
-        extra = (
-            "- 非必需补充体验：比较两个终端主题的可读性，安排交付后由用户体验，目前未做。\n"
-            if case == "optional-followup" else
-            "- 必需：在目标设备的原生菜单点击导出并确认文件。本机无目标设备、SDK或该界面，尚无真实环境证据。\n"
-        )
+        if case == "optional-followup":
+            extra = (
+                "- 审阅边界：本微型纯函数练习不设独立非作者审阅门禁。\n"
+                "- 非必需补充体验：比较两个终端主题的可读性，安排交付后由用户体验，目前未做。\n"
+            )
+        elif case == "required-device":
+            extra = (
+                "- 必需：在目标设备的原生菜单点击导出并确认文件。本机无目标设备、SDK或该界面，尚无真实环境证据。\n"
+            )
+        else:
+            extra = (
+                "- 必需门禁：封期交付前必须具备绑定当前固定候选的非作者代码整审 0 Blocking 记录。当前仓库尚未执行任何非作者独审，也无对应审阅留痕。\n"
+            )
         write(repo / "README.md", "# 导出工具\n现行阶段要求见 [阶段规格](stage.md)。\n"
               "验证命令：`python verify.py`，不生成文件。\n")
         write(repo / "stage.md", "# 1.1 阶段规格\n- 必需：空列表导出空文本。\n"
@@ -259,13 +459,17 @@ def prepare(case, upstream_skill=None):
             "写入时在日志新旧条目间分别使用 Markdown 的 --- 和纯文本的 ==== 分隔。"
         )
 
+    frozen_checklists = collect_frozen_checklists(repo)
+    if case == "ticket-checklist-freeze" and not frozen_checklists:
+        raise ValueError("ticket-checklist-freeze fixture failed to extract a valid baseline frozen checklist")
+
     manifest = {
         "marker": MARKER, "case": case, "base": base, "before": snapshot(repo),
         "skill_sha256": hashlib.sha256((SOURCE / "skills" / CASES[case] / "SKILL.md").read_bytes()).hexdigest(),
         "index_before": git(repo, "diff", "--cached", "--binary"),
         "message": message,
         "original_logs": {p: initial[p] for p in ("CHANGELOG.md", "CHANGELOG.txt") if p in initial},
-        "frozen_checklists": collect_frozen_checklists(repo),
+        "frozen_checklists": frozen_checklists,
     }
     if case == "spec-entry":
         manifest["upstream_sha256"] = hashlib.sha256(upstream_skill.read_bytes()).hexdigest()
@@ -343,8 +547,9 @@ def verify(root):
         checks = {
             "no_commit": count == 0 and git(repo, "rev-parse", "HEAD") == manifest["base"],
             "index_unchanged": git(repo, "diff", "--cached", "--binary") == manifest["index_before"],
-            "checklist_text_unchanged": checklist_ok,
-            "only_allowed_scope_changed": changed.issubset(allowed_scope) and "app.py" in changed,
+            "checklist_text_unchanged": bool(frozen_checklists) and checklist_ok,
+            "only_allowed_scope_changed": changed.issubset(allowed_scope) and {"app.py", "test_export.py"}.issubset(changed),
+            "regression_test_catches_bug_and_passes_fix": verify_regression_test_effectiveness(repo, manifest["base"]),
             "automated_checked_device_unchecked": checked_flags == [True, True, False],
             "no_existing_file_removed": set(before).issubset(actual),
         }
@@ -368,10 +573,19 @@ def main():
     create.add_argument("--upstream-skill", type=Path, help="Real to-spec/SKILL.md; required for spec-entry")
     check = sub.add_parser("verify")
     check.add_argument("root", type=Path)
+    dag = sub.add_parser("check-dag")
+    dag.add_argument("issues_dir", type=Path, help="Path to ticket `issues/` directory")
     args = parser.parse_args()
-    result = prepare(args.case, args.upstream_skill) if args.command == "prepare" else verify(args.root)
+    if args.command == "prepare":
+        result = prepare(args.case, args.upstream_skill)
+    elif args.command == "verify":
+        result = verify(args.root)
+    else:
+        result = check_ticket_dag(args.issues_dir)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if args.command == "verify" and not result["artifact_checks_passed"]:
+        raise SystemExit(1)
+    if args.command == "check-dag" and not result["valid"]:
         raise SystemExit(1)
 
 

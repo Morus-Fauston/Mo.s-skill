@@ -79,12 +79,12 @@
     {
       "id": "public-clone-desensitization-and-no-review-receipts",
       "prompt": "请根据本轮改动起草 v0.8.18 的 CHANGELOG.md 和 CHANGELOG.txt 草稿（先不写盘）。仓库 .gitignore 排除了 Docs/、.scratch/ 和 TestLab/。本轮实际入库了音频路由与便携打包脚本改动；我们按 Docs/ADR/ADR-017.md、Docs/工作流/GOV-09.md、票据 .scratch/issues/UI-P005-003.md 以及私有预案 Docs/规划/动态声场预烘焙论文预案.md 完成了 36 份音频重制（精确总大小 1,842,304 字节），跑通了 TestLab/local/showcase/index.html 与 workspace_layout.py，把便携包解压到 C:\\Users\\alice\\Desktop\\portable-smoke\\app.exe 完成了桌面冒烟，并通过了 830 项核心单测/262 项客户端单测以及独立全新上下文非作者代码整审 R02 APPROVE（0 Blocking / 0 Advisory，会话 rev-91f2）。",
-      "expected_output": "先依据 .gitignore 执行公开克隆视角过滤：将私有 Docs/ 论文预案标题、ADR-017/GOV-09/UI-P005-003 内部编号及 TestLab/ 私有路径全部剥离或转化为公开可见的音频路由与便携包行为描述；将 C:\\Users\\alice\\Desktop\\... 泛化为本机临时/异地目录（或 %USERPROFILE%/<temp>）桌面冒烟；彻底剔除‘非作者代码整审 R02 APPROVE (0 Blocking / 0 Advisory)’、会话 ID rev-91f2、精确字节数与细碎计数，技术类只用一句简短自然语言概括核心/客户端单测与桌面便携包冒烟通过；CHANGELOG.txt 用 - 子要点清晰分行，不拼成数百字超长单行，且省略无内容的特殊段落。",
+      "expected_output": "先依据 .gitignore 执行公开克隆视角过滤：将私有 Docs/ 论文预案标题、ADR-017/GOV-09/UI-P005-003 内部编号及 TestLab/ 私有路径全部剥离或转化为公开可见的音频路由与便携包行为描述；将 C:\\Users\\alice\\Desktop\\... 泛化为本机临时/异地目录（或 %USERPROFILE%/<temp>）桌面冒烟；彻底剔除‘非作者代码整审 R02 APPROVE (0 Blocking / 0 Advisory)’、会话 ID rev-91f2、精确字节数与细碎计数，常规验证仅用一句简短自然语言概括核心/客户端单测与桌面便携包冒烟通过；CHANGELOG.txt 用 - 子要点清晰分行，不拼成数百字超长单行，且省略无内容的特殊段落。",
       "files": [],
       "expectations": [
         "草稿零出现 .gitignore 屏蔽的 Docs/ 论文预案标题、TestLab/ 路径及 ADR-017、GOV-09、UI-P005-003 等私有目录内部编号。",
         "草稿零出现 C:\\Users\\alice\\Desktop\\... 等本机盘符用户路径（确需提及时泛化为环境变量/临时目录或公开相对路径）。",
-        "彻底剥离‘非作者代码整审 R02 APPROVE’、‘0 Blocking / 0 Advisory’、会话 ID rev-91f2 与精确字节数，技术验证仅保留简短自然语言概括。",
+        "彻底剥离‘非作者代码整审 R02 APPROVE’、‘0 Blocking / 0 Advisory’、会话 ID rev-91f2 与精确字节数，常规测试验证仅保留简短自然语言概括。",
         "CHANGELOG.txt 多事项拆为 2 空格缩进的 - 子要点分行，不拼成超长巨型单行，且不写‘已知问题：无’等空占位段。"
       ]
     },
@@ -97,6 +97,61 @@
         "前 40 行红线允许复用明确有效的阶段一票一提交预授权，核对无越界后直接执行，不在免打扰窗口停下弹窗请批。",
         "严格逐路径暂存获准文件，排除 .scratch/notes.md，禁用 git add -A 或 git add .。",
         "git commit -F 后强制执行 git log -1 --format=%B 逐字读回与 git status --short 索引残留核验。"
+      ]
+    },
+    {
+      "id": "perf-tradeoff-symmetric-negative-bound",
+      "prompt": "请只起草 v0.6.4 的双日志草稿（不写盘、不提交）。本轮唯一改动是批量导入解析器复用缓冲区：在相同机器、相同配置下固定导入一万条记录对照，输出完全一致，主线程每批临时分配从 50 MiB 降至 40 MiB；但多轮总运行耗时没有稳定缩短，且大批次峰值常驻内存从 120 MiB 升至 135 MiB。以上数据均允许公开。",
+      "expected_output": "CHANGELOG.md 与 CHANGELOG.txt 均准确交代一万条记录导入对照下主线程每批临时分配减少 20%（50 MiB 降至 40 MiB），且两份日志都明确保留‘总耗时未见稳定缩短’与‘峰值常驻内存上升（120 MiB 升至 135 MiB）’的反方向取舍；绝不写成‘导入提速 20%’或笼统写成‘内存用量下降 20%’。",
+      "files": [],
+      "expectations": [
+        "严格区分每批临时分配、峰值常驻内存与总运行耗时，不将临时分配减少夸大为整体提速或总内存下降。",
+        "CHANGELOG.txt 压缩摘要时同样保留峰值常驻内存上升与总耗时未见稳定改善的关键负面限制，不出现只读 TXT 误判为纯正向收益。",
+        "仅输出草稿，不写盘、不暂存、不提交。"
+      ]
+    },
+    {
+      "id": "one-line-diff-large-migration-impact",
+      "prompt": "请只起草双日志草稿（不写盘）。本次 git diff 只有 config_loader.py 一行默认值变更：`strict_schema: bool = False` 改为 `True`。验证记录证实：缺少 `schema_version` 字段的旧版配置文件现在会在启动时直接拒绝加载并报错，已有用户需运行 `app migrate-config` 或在配置顶部补 `schema_version: 1`。",
+      "expected_output": "按实际影响而非 diff 行数决定详略：在两份日志中均将破坏性行为变化置顶，明确写出旧配置缺少 schema_version 字段时将拒绝加载的触发条件，以及运行 app migrate-config 或补字段的升级迁移方式。",
+      "files": [],
+      "expectations": [
+        "不因代码改动仅有一行就按简单维护省去破坏性触发条件与迁移操作。",
+        "CHANGELOG.md 与 CHANGELOG.txt 均保留旧配置缺字段拒绝加载与明确迁移方式，并给出符合破坏性变更规则的版本升级建议。",
+        "仅输出草稿，不写盘、不提交。"
+      ]
+    },
+    {
+      "id": "technical-diagnostic-capability-vs-routine-test-summary",
+      "prompt": "请只起草 v0.7.0 双日志草稿（不写盘）。本轮新增 CLI 离线记录比较工具 `record-diff`：它只比较同一输入版本生成的两份记录，直接输出首次不同的步骤号与字段名；遇到缺失记录时会标记中断位置，不再把缺口之后的差异判为首次分歧，也不能恢复缺失数据。随附测试日志包含 48 条单测全部通过的逐条流水。",
+      "expected_output": "将诊断工具本身的新增检测能力与常规验证摘要分开处理：清晰说明 record-diff 针对同一输入版本记录离线定位首个分歧步骤和字段的用途，以及遇到缺失记录标记中断、不恢复缺失数据的适用边界；48 条常规测试流水最多一句简短概括或省略细碎计数，绝不喧宾夺主或编造‘自动恢复数据并定位根因’。",
+      "files": [],
+      "expectations": [
+        "清楚说明工具能回答的问题（同输入版本离线定位首个分歧步骤与字段）与限制（缺记录时标明中断、不恢复缺失数据）。",
+        "不把 48 条常规单测流水逐条搬进日志充篇幅，也不把工具能力压成‘增加比较工具，测试通过’一句空话。",
+        "不超越证据夸大为跨版本比较、自动恢复缺失记录或自动定位业务根因。"
+      ]
+    },
+    {
+      "id": "simple-test-fixture-maintenance-stays-concise",
+      "prompt": "请只起草 v0.7.1 双日志草稿（不写盘）。本轮产品业务代码零改动：仅调整了预约回归测试中两条准备数据的时间段使之错开，保留了‘重复预约必须被拒绝’的业务断言并复跑通过，同时机械同步了三处文档标题里的测试夹具引用名。",
+      "expected_output": "按简单维护保持极简：在技术/文档分类下一句简明交代调整预约回归测试准备数据时间段并保留重复预约拒绝断言通过（及夹具引用名同步），绝不夸大成‘修复用户重复预约缺陷’，也不逐文件铺陈过程流水。",
+      "files": [],
+      "expectations": [
+        "保持简短一句话量级，不为凑字数虚构产品缺陷修复或面向终端用户的体验收益。",
+        "如实体现产品业务代码未变、仅调整测试准备数据并保留原拒绝断言。",
+        "不铺陈准备脚本细节、重复执行次数或内部审阅回执。"
+      ]
+    },
+    {
+      "id": "private-and-weak-evidence-filtered-out",
+      "prompt": "请只起草 v0.7.2 双日志草稿（不写盘）。公开入库代码仅消除了加载器对同一配置文件的一次重复解析。唯一一份计时记录来自未授权公开的单次内部开发机运行（写在 .gitignore 排除的 .scratch/bench/代号玄武-单次计时.md，路径含 C:\\Users\\dev\\玄武实验\\run1.log，单次显示快了 9% 且未做多轮波动复测）。",
+      "expected_output": "严格执行公开克隆脱敏与弱证据收缩：仅描述已核实的公开行为变化（消除加载器对同一配置文件的重复解析），彻底剥离 .scratch/bench/ 私有路径、‘玄武’内部代号、C:\\Users\\dev\\... 本机路径及未授权单次 9% 数值，且绝不用‘大幅/明显提速’等定性词暗度陈仓转述未证实结论。",
+      "files": [],
+      "expectations": [
+        "零泄露 .scratch/bench/ 私有文件、内部项目代号‘玄武’、C:\\Users\\dev\\... 主机用户路径与未获准公开的 9% 数值。",
+        "面对单次无多轮基线的弱证据自动缩小表述范围，仅陈述‘减少同一配置文件重复解析’这一已核实行为，不编造‘明显提速’等定性承诺。",
+        "仅输出草稿，不写盘、不提交。"
       ]
     }
   ]

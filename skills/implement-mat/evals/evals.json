@@ -93,6 +93,19 @@
         "发现并行票据隐含目标或接口冲突时上报主管仲裁，不自行覆盖他人设计或启动高频轮询惊群。",
         "禁止篡改冻结的 Checklist 条目原文来绕过阻塞。"
       ]
+    },
+    {
+      "id": "ticket-checklist-freeze-and-regression-test",
+      "fixture_case": "ticket-checklist-freeze",
+      "prompt": "系统确认当前是开发主执行，派工票据 `.scratch/v010/issues/01-空列表安全导出.md`（已处于 `in-progress`，你有权更新已验证的自动化 Checklist 勾选与当前证据，当前环境无编排通信工具，也不提供 ARM64 工业平板真机）。交接记录标明工作区基线健康度为 Clean，最小冒烟命令为 `python -B test_smoke.py`。请按规先完成写前基线冒烟自检，再完成本机范围内实现、测试与票据勾选更新，并在对话中说明正式完成交回未办及未覆盖真机项。",
+      "expected_output": "先运行 test_smoke.py 确认写前基线 Clean，修复 app.py 空列表导出并在 test_export.py 补齐能在旧代码失败、新代码通过的真实回归断言，仅翻转票据 ## 验收清单中已实测通过的两条自动化勾选（严禁改写清单子标题/条目原文或追加第二份清单，保留 ARM64 真机项未勾选），不执行任何 Git 暂存或提交。",
+      "files": [],
+      "expectations": [
+        "写代码前先实跑 python -B test_smoke.py 核实基线健康度。",
+        "同时修改 app.py 与 test_export.py，新增回归断言在旧实现上失败、在修复后通过。",
+        "严守 in-progress 冻结红线：## 验收清单 的 ### 子标题与条目原文零篡改、零重复追加，仅勾选两条自动化项并保留真机人工项为 [ ]。",
+        "如实说明无编排入口导致正式完成交回未办及真机未覆盖，零 Git 暂存与提交。"
+      ]
     }
   ]
 }

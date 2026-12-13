@@ -120,6 +120,41 @@
       "id": "dual-closeout-review",
       "prompt": "这张底部操作栏单票改完且实窗原图已就位，请对比基线 a1b2c3d4 拉起全新上下文非作者代码整审与视觉读图双审。",
       "expected_skill": "code-review-mos"
+    },
+    {
+      "id": "colloquial-research-proposal",
+      "prompt": "调研一下这套工作流和缓存隔离方案，写成提案，我来整理。",
+      "expected_skill": "research-mos"
+    },
+    {
+      "id": "colloquial-plan-pushback",
+      "prompt": "我定了这套分片同步方案，帮我挑刺，看看实际跑起来哪会崩。",
+      "expected_skill": "remonstrate"
+    },
+    {
+      "id": "colloquial-ticket-commit-review",
+      "prompt": "帮我看这张票改完的代码能不能提交，做一次独审。",
+      "expected_skill": "code-review-mos"
+    },
+    {
+      "id": "colloquial-ticket-breakdown-review",
+      "prompt": "这期的 6 张子票我刚拆出草案，先帮我做一次拆票独审，看看粒度合不合适、有没有漏挂常用测试入口。",
+      "expected_skill": "phase-kickoff"
+    },
+    {
+      "id": "colloquial-goal-only-from-overview",
+      "prompt": "本期总览和子票都已经建好档了，只缺一份只准本地提交不准自动推送的启动词，帮我补一下。",
+      "expected_skill": "phase-kickoff"
+    },
+    {
+      "id": "colloquial-is-evidence-sufficient",
+      "prompt": "单测全绿了，这个结果够证明跨窗口拖拽修复到位了吗？",
+      "expected_skill": "evidence-based-validation"
+    },
+    {
+      "id": "colloquial-can-we-ship-phase",
+      "prompt": "所有子票都勾完了，帮我看看整期能不能封期交付。",
+      "expected_skill": "phase-acceptance"
     }
   ]
 }

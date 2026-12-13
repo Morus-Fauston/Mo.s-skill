@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.14.0 (2026-12-13 16:16)
+
+### 新增
+
+- **期次立项事前非作者“拆票独审”门禁**：在 `phase-kickoff` 内嵌全新上下文只读子代理拆票独审关卡（默认继承主力模型，返修回原会话定向复核、最多 2 轮收敛，无隔离子代理宿主诚实降级标注为作者自查），在票据进入 `in-progress` 冻结验收清单前对删票反问粒度、探路前置与前沿桩核销、日常测试入口可达、DAG 无环写域互斥、Git 授权零扩权与末票规格回写执行六项核查；同时开放面向轻量单线票据与拆票草案的单审入口及基于既有 `000` 总览仅补启动 Goal 模式。
+- **纯标准库本地票据依赖图（DAG）静态校验**：`scripts/workflow_eval.py` 新增 `check-dag <issues目录>` 子命令，零外部数据库依赖即可静态核验票据六态合法性、`依赖于：` 零幽灵引用、DFS 严格无环及 `in-progress` 票无 `blocked` 前置，并确定性导出当前 `ready-for-agent` 可领取队列。
+- **领域术语与架构决策扩展**：`GLOSSARY.md` 拓宽 `非作者独审` 覆盖事前拆票与事后交付，新增 `拆票独审`、`前沿桩` 与 `发现工作` 词条；新增 `docs/adr/0003-embedded-ticket-review-and-gated-spec-writeback.md` 记录拆票独审内嵌 `phase-kickoff`（不增拆第 22 个 Skill 防路由稀释）及受控规格双向收敛的取舍依据。
+
+### 调整
+
+- **拆票粒度双问、SDD 排程与按实际授权裁剪启动 Goal**：`phase-kickoff`（及 `to-tickets-mat` 轻量排程准则）写入“删票反问”独立价值判断、既有共享能力复用核查、“最小根不变量／观测诊断基建先行、紧接最高风险探路切片”排程顺序、带接替票号与移除验收项的显式前沿桩（`FRONTIER-STUB`）、三档爆炸半径标签、日常测试入口发现可达核实、性能／探索票“调查问题 vs 主指标改善承诺”双口径及末票报告简短收益／可前置检查回看；末票、`000` 总览与阶段启动 Goal 改为严格按已确认 Git 授权裁剪（仅批本地提交时严禁套写推送与创建 PR），公开规划文档严守零反链私有票据。
+- **被审候选快照绑定、受控规格收敛与衍生问题分流**：`code-review-mos`、`evidence-based-validation` 与 `phase-acceptance` 统一绑定被审候选内容身份（提交 SHA 或基点 SHA＋自有非日志变更摘要，改动任一非日志文件须增量复核，期末验收须先锁定最终候选 SHA）；明确严禁执行子票顺手改写正式规格洗白未获批偏离，已批准契约微调在末票与阶段验收封期前经 `decision-to-spec` 强制回写核销；`implement-mat` 与票据管理基线约定执行期发现的非本票问题统一归入 `发现的衍生问题（Discovered Work）` 专段分流；`remonstrate` 修正代码与拆票审阅分流指引并补入“队列库存转移（Queue/WIP Shift）”挑刺视角。
+- **双日志详略按影响分级与技术成果表达校准**：`changelog-writer` 与 `changelog-writer-mat` 明确按实际影响决定详略，将“一句简短概括”严格限定于常规验证摘要，工具、诊断手段、算法行为与构建／测试基础设施按实际价值写明能力与适用边界；规定 `CHANGELOG.txt` 压缩时不得丢失会改变结论的破坏性触发条件、迁移步骤与反方向性能／资源退化，并将 `git merge-tree --write-tree` 预检精确界定为对工作树与暂存区只读（区分退出码 `0` 无冲突、`1` 有冲突与其他异常）。
+
+### 修复
+
+- **Windows 下忽略路径漏检与跨根链接拦截**：`scripts/check_repo.py` 将 `find_git_ignored` 切换为 `git check-ignore --stdin -z` 字节流 NUL 分隔模式，消除 Windows 换行符导致的 `.gitignore` 私有链接漏判，并对 Git 执行异常与越出仓库根的相对链接直接报错；新增未入库公开链接目标提示与 `--strict-tracked` 严格入库检查开关。
+- **清单身份、母集 1:1 集合划分与冻结清单解析漏洞修复**：`manifests/for-mat.json` 将方法吸收（`absorbs`）与入口替换（`replaces`）解耦，`scripts/check_repo.py` 补齐 `name == 目录 == frontmatter` 三合一、单清单去重、`to-spec` 依赖可达、`recommended` 与 `for-mat` 母集 1:1 无重叠集合划分、角色锁、4 个仅手动入口策略及使用版分发单元完整性校验；`scripts/workflow_eval.py` 修复紧邻重复 `## 验收清单` 绕过冻结的解析漏洞，并为实施夹具增加回归测试“旧代码失败、新代码通过”实跑校验与阶段验收缺必需独审阻塞夹具。
+
+### 技术
+
+- **评测题库扩充与全仓正反例回归核验**：`phase-kickoff`、`changelog-writer`、`changelog-writer-mat`、`implement-mat`、`phase-acceptance` 及 `evals/activation.json` 共新增 19 个粒度裁决、双日志取舍、冻结防篡改与口语近似请求分流场景；`check_repo.py`、对抗篡改探针与 `git diff --check` 全部通过。
+
+### 文件变更表
+
+| 文件／目录 | 变更 |
+|:-----|:-----|
+| `docs/adr/0003-embedded-ticket-review-and-gated-spec-writeback.md`、`GLOSSARY.md` | **新增** `ADR-0003`；扩展 `拆票独审`、`前沿桩`、`发现工作` 词条并拓宽 `非作者独审` |
+| `skills/phase-kickoff/`、`skills/to-tickets-mat/SKILL.md` | 内嵌事前非作者拆票独审门禁与轻量单审／仅补 Goal 模式，合入删票反问、探路前置、前沿桩、性能双口径、按授权裁剪 Goal 与 5 项新评测 |
+| `skills/changelog-writer/`、`skills/changelog-writer-mat/` | 按实际影响定详略、解绑技术成果与常规验证摘要一句简述、强制 TXT 保留负面取舍与迁移限制、精确 `merge-tree` 预检说明并新增 5 项校准评测 |
+| `skills/{code-review-mos,evidence-based-validation,phase-acceptance,implement-mat,remonstrate}/`、`skills/repository-docs-bootstrap/references/ticket-governance.md` | 绑定被审候选快照摘要、受控规格双向收敛回写、`Discovered Work` 分流、队列库存转移挑刺视角及配套评测 |
+| `scripts/check_repo.py`、`scripts/workflow_eval.py`、`manifests/for-mat.json` | 修复 Windows `-z` 忽略路径与紧邻重复清单漏洞，新增 `check-dag` 票据依赖图静态校验、母集 1:1 划分／角色锁／分发单元校验与回归测试旧败新过实跑断言 |
+| `evals/activation.json`、`README.md`、`docs/分层清单.md`、`CHANGELOG.md`、`CHANGELOG.txt` | 扩充 7 道口语近似请求分流题，同步入口说明、对账口径与 `v0.14.0` 版本记录 |
+
+---
+
 ## v0.13.1 (2026-12-08 02:26)
 
 ### 修复

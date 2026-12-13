@@ -102,8 +102,10 @@
       "invocation": "task",
       "path": "skills/review-mat",
       "replaces": [
-        "code-review",
         "code-review-mos"
+      ],
+      "absorbs": [
+        "code-review"
       ],
       "note": "锁定派工基线规范、冻结 Checklist 与快照身份，单会话直接审（禁建子代理），含按需亲自读图视觉门禁与反软化放行。"
     },
@@ -204,10 +206,12 @@
       "invocation": "task",
       "path": "skills/hunt-mat",
       "replaces": [
-        "tw93/Waza@hunt",
+        "hunt"
+      ],
+      "absorbs": [
         "diagnosing-bugs"
       ],
-      "note": "本仓库 Matre 排错专版，采用 -mat 后缀，不与 Waza hunt 或 diagnosing-bugs 同时挂载。"
+      "note": "本仓库 Matre 排错专版，采用 -mat 后缀，替换 Waza hunt 并吸收 diagnosing-bugs 复现思路，不并列挂载。"
     },
     {
       "name": "grilling",
