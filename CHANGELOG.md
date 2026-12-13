@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.14.1 (2026-12-13 16:31)
+
+### 调整
+
+- **退役全部 `-mat` 编排角色专版与 `For MAT` 清单（收敛为纯个人双血统仓库）**：移除 `changelog-writer-mat`、`handoff-mat`、`hunt-mat`、`implement-mat`、`review-mat`、`to-tickets-mat` 六个过渡角色目录及 `manifests/for-mat.json`（历史参考可在 `v0.14.0` 标签或 Git 历史查阅）；全仓收敛为无后缀个人原创 `own`（12 项）与 `-mos` 个人通用改写（3 项）共 15 份源码，配套清单精简为 `own`（12）／`recommended`（45）／`all`（64）三档。
+- **保留多工作树静默预合并提示与通用票据校验能力**：在移除 `changelog-writer-mat` 与 `implement-mat` 前，将多工作树合流前使用对工作树与索引只读的 `git merge-tree --write-tree --name-only` 静默冲突探测提示收归 `repository-docs-bootstrap/references/ticket-governance.md`，并在 `scripts/workflow_eval.py` 中完整保留 `in-progress` 票据 `## 验收清单` 冻结防篡改解析与 `check-dag` 票据依赖图静态校验（内置隔离评测夹具精简为 9 个纯个人技能场景）。
+
+### 文档
+
+- **领域术语、ADR 与入口文档同步**：`GLOSSARY.md` 与 `skill-workflow-orchestrator` 由三后缀血统收敛为双血统命名（`own`／`-mos`）并清理编排底座专属词条；新增 `docs/adr/0004-retire-mat-skills-and-converge-to-personal-lineage.md` 并在 `ADR-0001`、`ADR-0002` 标注对应双轨条款已被替代；同步更新 `README.md`、`docs/{分层清单,安装与更新,来源与许可}.md`、`manifests/recommended.json`、`evals/activation.json` 及 `remonstrate`、`research-mos`、`repository-docs-bootstrap` 中的残余括注。
+
+### 技术
+
+- **检查器瘦身与禁回流守卫**：`scripts/check_repo.py` 移除 `for-mat.json` 母集角色锁对账并将 `-mat` 目录后缀与已退役路径列入禁回流检查；全仓 15 个 `SKILL.md` 前 40 行红线闭合、95 条 Markdown 链接与锚点校验及回归探针通过。
+
+---
+
 ## v0.14.0 (2026-12-13 16:16)
 
 ### 新增

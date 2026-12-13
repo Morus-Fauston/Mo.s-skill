@@ -139,8 +139,8 @@
     "remonstrate 为个人原创逆向挑刺方法，纳入 own 核心集与日常推荐。",
     "code-review-mos 替换上游 code-review，面向个人与 /goal 主会话驱动全新上下文非作者代码整审子代理 + 按需亲自读原图视觉审阅子代理，并强制原会话返修复核防抽卡。",
     "research-mos 负责当前会话的调查与交付，有资格的主负责人仍可按项目规则使用辅助，不强制先委派。",
-    "discernment-nudge-mos 已有源码但未确认替换日常推荐；本清单仍保留上游 discernment-nudge，不默认同时装两份。",
-    "此处 hunt 来自 Waza；本仓库 skills/hunt-mat 是 Matre 编排专版，采用 -mat 后缀，不再与个人 hunt 同名冲突。",
-    "Matre 专版（-mat）只在 For MAT 中选择；清单同步不表示个人安装目录已经更新或运行验证通过。"
+    "discernment-nudge-mos 已有源码但未默认替换日常推荐；本清单仍记上游 discernment-nudge，个人环境按需二选一，不同时挂载两份。",
+    "此处 hunt 来自 Waza，承担个人环境故障根因排查。",
+    "清单同步不表示个人安装目录已经更新或运行验证通过。"
   ]
 }

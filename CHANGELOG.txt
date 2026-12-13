@@ -1,3 +1,11 @@
+v0.14.1 (2026-12-13 16:31)
+  调整: 退役全部6个-mat过渡角色专版与manifests/for-mat.json（历史可由v0.14.0追溯），全仓收敛为own 12与-mos 3共15项纯个人双血统源码及三档清单
+  - 将多工作树合流前只读git merge-tree静默冲突探测提示收归ticket-governance.md，workflow_eval.py保留冻结验收清单解析、check-dag校验与9个个人夹具
+  文档: GLOSSARY与orchestrator收敛为双血统命名，新增ADR-0004并在ADR-0001/0002标注替代关系，同步README、docs三份文档与存量个人技能括注清理
+  技术: check_repo.py瘦身并将-mat后缀与已退役路径列入禁回流拦截，全仓15项Skill红线、95条链接与回归探针通过
+
+====
+
 v0.14.0 (2026-12-13 16:16)
   新增: phase-kickoff内嵌事前非作者只读拆票独审门禁，并开放轻量存量票据与草案单审入口
   - workflow_eval.py新增check-dag子命令，纯标准库静态校验本地票据依赖无环、无幽灵引用与可领取就绪队列

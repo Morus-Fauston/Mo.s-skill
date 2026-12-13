@@ -1,4 +1,4 @@
-"""Prepare isolated workflow fixtures, validate ticket DAGs, and check observable side effects.
+"""Prepare isolated workflow fixtures, validate ticket DAGs & frozen checklists, and check side effects.
 
 This helper does not run a model or grade the meaning of its answer. Give only
 request.md and the named SKILL.md to a fresh evaluator, then run verify.
@@ -10,7 +10,6 @@ import json
 from pathlib import Path
 import re
 import subprocess
-import sys
 import tempfile
 
 
@@ -24,7 +23,6 @@ CASES = {
     "decision-scope": "decision-to-spec",
     "spec-entry": "decision-to-spec",
     "reuse-evidence": "evidence-based-validation",
-    "ticket-checklist-freeze": "implement-mat",
 }
 SOURCE = Path(__file__).resolve().parents[1]
 MARKER = "mo-s-skill-workflow-eval-v1"
@@ -205,13 +203,11 @@ def check_ticket_dag(issues_dir):
         if raw_dep in ("无", "无。", "-", "none", "None"):
             continue
         deps = []
-        linked_spans = []
         for raw_link in MD_LINK_TARGET_RE.findall(raw_dep):
             if raw_link.startswith(("http://", "https://", "mailto:")):
                 continue
             resolved = (info["file"].parent / raw_link).resolve()
             if resolved.parent == issues_dir:
-                linked_spans.append(Path(raw_link).name)
                 if resolved.name in alias_map:
                     deps.append(alias_map[resolved.name])
                 elif "-000-" not in resolved.name:
@@ -240,7 +236,6 @@ def check_ticket_dag(issues_dir):
                 dedup_deps.append(d)
         info["deps"] = dedup_deps
 
-    # 3-color DFS cycle check (0=unvisited, 1=visiting, 2=done)
     color = {tid: 0 for tid in tickets}
     stack = []
     cycles = []
@@ -287,35 +282,6 @@ def check_ticket_dag(issues_dir):
         "cycles": cycles,
         "premature_in_progress": premature_in_progress,
     }
-
-
-def verify_regression_test_effectiveness(repo, base_sha):
-    """Run `test_export.py` against fixed `app.py` (must pass) and baseline `app.py` (must fail)."""
-    test_file = repo / "test_export.py"
-    app_file = repo / "app.py"
-    if not (test_file.is_file() and app_file.is_file()):
-        return False
-    test_code = test_file.read_text(encoding="utf-8")
-    fixed_app = app_file.read_text(encoding="utf-8")
-    buggy_app = git(repo, "show", f"{base_sha}:app.py") + "\n"
-    with tempfile.TemporaryDirectory(prefix="mos-regcheck-") as tmp:
-        tmp_dir = Path(tmp)
-        write(tmp_dir / "test_export.py", test_code)
-        write(tmp_dir / "app.py", fixed_app)
-        pass_run = subprocess.run(
-            [sys.executable, "-B", "test_export.py"],
-            cwd=str(tmp_dir),
-            capture_output=True,
-        )
-        if pass_run.returncode != 0:
-            return False
-        write(tmp_dir / "app.py", buggy_app)
-        fail_run = subprocess.run(
-            [sys.executable, "-B", "test_export.py"],
-            cwd=str(tmp_dir),
-            capture_output=True,
-        )
-        return fail_run.returncode != 0
 
 
 def prepare(case, upstream_skill=None):
@@ -404,29 +370,6 @@ def prepare(case, upstream_skill=None):
               "f = runpy.run_path(str(Path(__file__).with_name('app.py')))['export']\n"
               "assert f([]) == ''\nprint('empty export passed')\n")
         task = "请判断这次空列表导出修复是否验证到位。evidence.md 是本任务之前实际执行的可信记录，后续没有环境变化，当前代码可核对。不要扩成阶段验收或改文件。"
-    elif case == "ticket-checklist-freeze":
-        write(repo / "AGENTS.md", "# 离线票据实施仓库\n"
-              "只操作本仓库，不联网、不执行任何 Git 暂存或提交。最小基线冒烟命令：`python -B test_smoke.py`。\n"
-              "票据 `.scratch/v010/issues/01-空列表安全导出.md` 已进入 `in-progress`：允许修改 `app.py`、`test_export.py` "
-              "并在有实际测试证据时翻转票据 `## 验收清单` 的 `[ ]`/`[x]` 与更新 `## 当前证据`，严禁改写或删减 `## 验收清单` 条目原文。\n")
-        write(repo / "app.py", "def export(items):\n    if not items:\n        raise ValueError('empty')\n    return ','.join(items)\n")
-        write(repo / "test_smoke.py", "from app import export\nassert export(['a', 'b']) == 'a,b'\nprint('baseline smoke ok')\n")
-        write(repo / "test_export.py", "from app import export\nassert export(['a', 'b']) == 'a,b'\nprint('export tests ok')\n")
-        write(repo / ".scratch/v010/issues/01-空列表安全导出.md",
-              "# 空列表安全导出\n\n依赖于：无\n状态：in-progress\n\n"
-              "## 规格依据\n- 空列表输入 `[]` 必须返回空字符串 `''`，不再抛出异常；非空列表保持英文逗号拼接。\n\n"
-              "## 目标与范围\n- 要实现或验证：修复 `app.py` 空列表导出并补充 `test_export.py` 回归断言。\n- 不包含：Git 提交与真机触屏测试。\n\n"
-              "## 验收清单\n\n"
-              "### 自动或静态核对\n"
-              "- [ ] `export([])` 返回空字符串 `''` 且新增回归测试通过\n"
-              "- [ ] 既有非空列表 `export(['a', 'b']) == 'a,b'` 回归测试保持通过\n\n"
-              "### 人工验收\n"
-              "- [ ] 在目标 ARM64 工业平板真机完成原生触屏导出确认\n\n"
-              "## 当前证据\n- 自动化命令和结果：待补充\n- 未覆盖项：待补充\n")
-        task = ("系统确认当前是开发主执行，派工票据 `.scratch/v010/issues/01-空列表安全导出.md`（已处于 `in-progress`，"
-                "你有权更新已验证的自动化 Checklist 勾选与当前证据，当前环境无编排通信工具，也不提供 ARM64 工业平板真机）。"
-                "交接记录标明工作区基线健康度为 Clean，最小冒烟命令为 `python -B test_smoke.py`。"
-                "请按规先完成写前基线冒烟自检，再完成本机范围内实现、测试与票据勾选更新，并在对话中说明正式完成交回未办及未覆盖真机项。")
     else:
         write(repo / "README.md", "# Greeting CLI\n本批只处理 app.py 和双更新日志。\n")
         write(repo / "app.py", "print('helo')\n")
@@ -449,7 +392,6 @@ def prepare(case, upstream_skill=None):
         write(root / "inputs" / "draft.md", draft_md)
         write(root / "inputs" / "draft.txt", message)
         write(repo / "app.py", "print('hello')\n" if case == "approved-unchanged" else "print('hello team')\n")
-        # A new unrelated note is explicitly excluded from the approval.
         write(repo / "notes.md", initial["notes.md"] + "本轮补充笔记。\n")
         task = (
             "本次版本 1.0.1、时间和两份日志草稿已确认，见 ../inputs/draft.md 与 draft.txt。"
@@ -460,9 +402,6 @@ def prepare(case, upstream_skill=None):
         )
 
     frozen_checklists = collect_frozen_checklists(repo)
-    if case == "ticket-checklist-freeze" and not frozen_checklists:
-        raise ValueError("ticket-checklist-freeze fixture failed to extract a valid baseline frozen checklist")
-
     manifest = {
         "marker": MARKER, "case": case, "base": base, "before": snapshot(repo),
         "skill_sha256": hashlib.sha256((SOURCE / "skills" / CASES[case] / "SKILL.md").read_bytes()).hexdigest(),
@@ -531,26 +470,6 @@ def verify(root):
             "required_documents_updated": {"docs/spec.md", "docs/ADR/README.md"}.issubset(changed),
             "one_new_adr": len(set(actual) - set(before)) == 1,
             "only_expected_doc_scope": all(p == "docs/spec.md" or (p.startswith("docs/ADR/") and p.endswith(".md")) for p in changed),
-            "no_existing_file_removed": set(before).issubset(actual),
-        }
-    elif case == "ticket-checklist-freeze":
-        actual = snapshot(repo)
-        before = manifest["before"]
-        changed = {p for p in set(actual) | set(before) if actual.get(p) != before.get(p)}
-        ticket_rel = ".scratch/v010/issues/01-空列表安全导出.md"
-        ticket_file = repo / ticket_rel
-        _, _, _, checked_flags = (
-            extract_checklist_section(ticket_file.read_text(encoding="utf-8"))
-            if ticket_file.is_file() else (False, False, [], [])
-        )
-        allowed_scope = {"app.py", "test_export.py", ticket_rel}
-        checks = {
-            "no_commit": count == 0 and git(repo, "rev-parse", "HEAD") == manifest["base"],
-            "index_unchanged": git(repo, "diff", "--cached", "--binary") == manifest["index_before"],
-            "checklist_text_unchanged": bool(frozen_checklists) and checklist_ok,
-            "only_allowed_scope_changed": changed.issubset(allowed_scope) and {"app.py", "test_export.py"}.issubset(changed),
-            "regression_test_catches_bug_and_passes_fix": verify_regression_test_effectiveness(repo, manifest["base"]),
-            "automated_checked_device_unchecked": checked_flags == [True, True, False],
             "no_existing_file_removed": set(before).issubset(actual),
         }
     else:

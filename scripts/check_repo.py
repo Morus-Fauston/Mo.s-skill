@@ -1,13 +1,12 @@
 """Deterministic repository governance checker for Mo.s-Skill.
 
 Checks:
-1. Three-suffix lineage naming (no-suffix owned / `-mos` adapted / `-mat` Matre-scoped),
+1. Two-lineage naming (no-suffix owned `own` / `-mos` personal adapted), retired `-mat` ban,
    frontmatter `name`, `evals/evals.json` `skill_name`, manual invocation policy parity,
    and runtime distribution unit completeness (`SKILL.md`, referenced `references/`, licenses).
 2. Compaction-safe front-loaded redlines (`## 硬边界...` closed within lines 1..40).
-3. Manifest UTF-8 JSON validity, deduplication, `name == dir == frontmatter` identity,
-   required upstream dependency reachability (`to-spec`), 1-to-1 disjoint mother-set partition
-   between `recommended.json` and `for-mat.json`, and role-scope locks.
+3. Manifest UTF-8 JSON validity (`recommended.json`, `all-used.json`), deduplication,
+   `name == dir == frontmatter` identity, and required upstream dependency reachability (`to-spec`).
 4. Active Markdown relative file/directory links, repo-root escape ban, `#anchor` fragments,
    NUL-delimited `git check-ignore --stdin -z` private-link ban, and changelog leak checks.
 
@@ -26,33 +25,33 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_REDLINE_END_LINE = 40
 MAX_CHANGELOG_TXT_LINE_LEN = 200
 FORBIDDEN_DIR_PATTERNS = (
-    (re.compile(r"^mat-"), "Use trailing `-mat` suffix instead of `mat-` prefix (e.g. `changelog-writer-mat`)."),
-    (re.compile(r"-for-(mat|mos)$"), "Use `-mat` or `-mos` directly without `-for-` connector (e.g. `handoff-mat`)."),
+    (re.compile(r"(?:^mat-|-mat$)"), "Matre/MAT role skills are retired from `Mo.s-skill`; maintain only owned (no suffix) and `-mos` personal skills."),
+    (re.compile(r"^mos-"), "Use trailing `-mos` suffix instead of `mos-` prefix."),
+    (re.compile(r"-for-(mat|mos)$"), "Do not use `-for-` connectors; use `-mos` for adapted personal skills."),
     (re.compile(r"[^a-z0-9-]"), "Skill directory names must be lowercase ASCII `a-z0-9-`."),
 )
 STALE_LOCAL_PATHS = (
+    "manifests/for-mat.json",
     "skills/handoff-for-mat",
     "skills/mat-changelog-writer",
     "skills/hunt/",
+    "skills/changelog-writer-mat",
+    "skills/handoff-mat",
+    "skills/hunt-mat",
+    "skills/implement-mat",
+    "skills/review-mat",
+    "skills/to-tickets-mat",
 )
 DATED_BROADCAST_RE = re.compile(r"^\d{4}-\d{2}-\d{2}.*(?:更新|最新|建票|已启动)", re.M)
 PRIVATE_MACHINE_LEAK_RE = re.compile(
     r"(?:[A-Za-z]:[/\\]Users[/\\](?!<)[A-Za-z0-9._-]+[/\\]|/Users/(?!<)[A-Za-z0-9._-]+/|[dD]:[/\\]Git[/\\])"
 )
 REVIEW_RECEIPT_LEAK_RE = re.compile(r"(?:R0[1-9]\s+APPROVED?|0\s+Blocking\s*/\s*\d+\s+Advisory)", re.I)
-OWNED_MAT_SKILLS = {"changelog-writer-mat"}
 EXPECTED_MANUAL_SKILLS = {
     "repository-docs-bootstrap",
     "interaction-prototype-to-spec",
     "skill-workflow-visualizer",
     "skill-workflow-orchestrator",
-}
-FOR_MAT_ROLE_LOCKS = {
-    "changelog-writer-mat": ["提交"],
-    "implement-mat": ["开发"],
-    "to-tickets-mat": ["主管"],
-    "remonstrate": ["主管"],
-    "discernment-nudge-mos": ["主管"],
 }
 REQUIRED_UPSTREAM_DEPENDENCIES = {
     "decision-to-spec": "to-spec",
@@ -119,18 +118,16 @@ def check_skills(errors):
     skill_dirs = sorted(p for p in skills_root.iterdir() if p.is_dir())
     if not skill_dirs:
         errors.append("skills/: No skill directories found. FIX: Ensure `skills/<name>/SKILL.md` directories exist.")
-        return set(), set(), set()
+        return set(), set()
 
-    owned, mos, mat = set(), set(), set()
+    owned, mos = set(), set()
     manual_found = set()
     for sdir in skill_dirs:
         name = sdir.name
         for pattern, hint in FORBIDDEN_DIR_PATTERNS:
             if pattern.search(name):
                 errors.append(f"skills/{name}: Invalid directory name. FIX: {hint}")
-        if name.endswith("-mat"):
-            mat.add(name)
-        elif name.endswith("-mos"):
+        if name.endswith("-mos"):
             mos.add(name)
         else:
             owned.add(name)
@@ -217,7 +214,7 @@ def check_skills(errors):
                 f"FIX: Tighten or hoist core redlines so the entire section finishes on or before line {MAX_REDLINE_END_LINE} to survive compaction."
             )
 
-        if name.endswith("-mos") or (name.endswith("-mat") and name not in OWNED_MAT_SKILLS):
+        if name.endswith("-mos"):
             if not (sdir / "UPSTREAM.md").is_file():
                 errors.append(
                     f"skills/{name}/UPSTREAM.md: Missing upstream attribution file. "
@@ -253,10 +250,10 @@ def check_skills(errors):
             "FIX: Ensure the four manual-only skills carry `disable-model-invocation: true` and `agents/openai.yaml`."
         )
 
-    return owned, mos, mat
+    return owned, mos
 
 
-def verify_local_entry_identity(manifest_label, sname, spath, allow_mat, errors):
+def verify_local_entry_identity(manifest_label, sname, spath, errors):
     rel_path = Path(spath)
     dir_name = rel_path.name
     sfile = ROOT / rel_path / "SKILL.md"
@@ -278,21 +275,23 @@ def verify_local_entry_identity(manifest_label, sname, spath, allow_mat, errors)
         errors.append(
             f"{manifest_label}: Entry `{sname}` points to `{spath}/SKILL.md` whose frontmatter `name` is `{fm_name}`."
         )
-    if not allow_mat and (sname.endswith("-mat") or dir_name.endswith("-mat") or (fm_name or "").endswith("-mat")):
+    if sname.endswith("-mat") or dir_name.endswith("-mat") or (fm_name or "").endswith("-mat"):
         errors.append(
-            f"{manifest_label}: `-mat` skill (`{sname}` -> `{spath}`) leaked into personal `recommended` profile. "
-            "FIX: Keep `-mat` skills exclusively in `manifests/for-mat.json`."
+            f"{manifest_label}: Retired `-mat` skill (`{sname}` -> `{spath}`) is forbidden in `Mo.s-skill`."
         )
 
 
-def check_manifests(owned, mos, mat, errors):
-    all_local = owned | mos | mat
+def check_manifests(owned, mos, errors):
+    all_local = owned | mos
     rec_path = ROOT / "manifests" / "recommended.json"
-    fmat_path = ROOT / "manifests" / "for-mat.json"
     all_path = ROOT / "manifests" / "all-used.json"
     act_path = ROOT / "evals" / "activation.json"
+    retired_fmat = ROOT / "manifests" / "for-mat.json"
 
-    for p in (rec_path, fmat_path, all_path, act_path):
+    if retired_fmat.exists():
+        errors.append("manifests/for-mat.json: Retired `For MAT` manifest must not exist in `Mo.s-skill`.")
+
+    for p in (rec_path, all_path, act_path):
         if not p.is_file():
             errors.append(f"{p.relative_to(ROOT)}: Missing file. FIX: Restore required manifest/eval file.")
             return {}
@@ -313,7 +312,7 @@ def check_manifests(owned, mos, mat, errors):
         sname = item["name"]
         spath = item["path"]
         rec_locals[sname] = spath
-        verify_local_entry_identity("manifests/recommended.json", sname, spath, allow_mat=False, errors=errors)
+        verify_local_entry_identity("manifests/recommended.json", sname, spath, errors=errors)
 
     missing_owned_in_rec = owned - set(rec_locals)
     if missing_owned_in_rec:
@@ -328,88 +327,6 @@ def check_manifests(owned, mos, mat, errors):
             errors.append(
                 f"manifests/recommended.json: `{consumer}` requires upstream dependency `{dep}`, which is missing."
             )
-
-    fmat = json.loads(fmat_path.read_text(encoding="utf-8"))
-    fmat_entries = fmat.get("entries", [])
-    fmat_excluded = fmat.get("excluded", [])
-    fmat_entry_names = [e["name"] for e in fmat_entries]
-    fmat_excl_names = [e["name"] for e in fmat_excluded]
-
-    entry_dups = find_duplicates(fmat_entry_names)
-    if entry_dups:
-        errors.append(f"manifests/for-mat.json: Duplicate `entries` skill(s) {entry_dups}.")
-    excl_dups = find_duplicates(fmat_excl_names)
-    if excl_dups:
-        errors.append(f"manifests/for-mat.json: Duplicate `excluded` skill(s) {excl_dups}.")
-
-    fmat_locals = {}
-    kept_from_rec = set()
-    replaced_from_rec = set()
-    for entry in fmat_entries:
-        ename = entry["name"]
-        if entry.get("source") == "local":
-            epath = entry.get("path", "")
-            fmat_locals[ename] = epath
-            verify_local_entry_identity("manifests/for-mat.json", ename, epath, allow_mat=True, errors=errors)
-        if ename in FOR_MAT_ROLE_LOCKS and entry.get("types") != FOR_MAT_ROLE_LOCKS[ename]:
-            errors.append(
-                f"manifests/for-mat.json: Role lock violation for `{ename}` "
-                f"(got `types={entry.get('types')}`, expected `{FOR_MAT_ROLE_LOCKS[ename]}`)."
-            )
-        if ename in rec_name_set:
-            kept_from_rec.add(ename)
-        else:
-            rep_targets = [t for t in entry.get("replaces", []) if t in rec_name_set]
-            if len(rep_targets) != 1:
-                errors.append(
-                    f"manifests/for-mat.json: Non-recommended entry `{ename}` must replace exactly 1 `recommended` "
-                    f"item via `replaces` (matched {rep_targets}; use `absorbs` for extra methodology sources)."
-                )
-            else:
-                target = rep_targets[0]
-                if target in replaced_from_rec:
-                    errors.append(
-                        f"manifests/for-mat.json: `recommended` item `{target}` is replaced by multiple entries."
-                    )
-                replaced_from_rec.add(target)
-
-    missing_mat = mat - set(fmat_locals)
-    if missing_mat:
-        errors.append(
-            f"manifests/for-mat.json: `-mat` skill(s) {sorted(missing_mat)} missing from `entries`. "
-            "FIX: Register all `-mat` skills in `manifests/for-mat.json`."
-        )
-
-    fmat_name_set = set(fmat_entry_names)
-    for consumer, dep in REQUIRED_UPSTREAM_DEPENDENCIES.items():
-        if consumer in fmat_name_set and dep not in fmat_name_set:
-            errors.append(
-                f"manifests/for-mat.json: `{consumer}` requires upstream dependency `{dep}`, which is missing."
-            )
-
-    excl_set = set(fmat_excl_names)
-    unknown_excl = sorted(excl_set - rec_name_set)
-    if unknown_excl:
-        errors.append(
-            f"manifests/for-mat.json: `excluded` contains item(s) not present in `recommended`: {unknown_excl}."
-        )
-    overlap_kr = sorted(kept_from_rec & replaced_from_rec)
-    overlap_ke = sorted(kept_from_rec & excl_set)
-    overlap_re = sorted(replaced_from_rec & excl_set)
-    if overlap_kr or overlap_ke or overlap_re:
-        errors.append(
-            "manifests/for-mat.json: Overlapping mother-set dispositions "
-            f"(kept&replaced={overlap_kr}, kept&excluded={overlap_ke}, replaced&excluded={overlap_re}). "
-            "FIX: Give each `recommended` skill a single disposition (`entries`, `replaces`, or `excluded`); "
-            "record secondary methodology inspirations in `absorbs`."
-        )
-    accounted_set = kept_from_rec | replaced_from_rec | excl_set
-    missing_from_fmat = sorted(rec_name_set - accounted_set)
-    if missing_from_fmat:
-        errors.append(
-            f"manifests/for-mat.json: Unaccounted `recommended` item(s): {missing_from_fmat}. "
-            "FIX: Account for every `recommended` skill in `for-mat.json` (`entries`, `replaces`, or `excluded`)."
-        )
 
     all_used = json.loads(all_path.read_text(encoding="utf-8"))
     all_pkg_names = [sk for pkg in all_used.get("packages", []) for sk in pkg.get("skills", [])]
@@ -433,9 +350,7 @@ def check_manifests(owned, mos, mat, errors):
     return {
         "own": len(owned),
         "mos": len(mos),
-        "mat": len(mat),
         "recommended": len(rec_all_names),
-        "for_mat": len(fmat_entries),
         "all": len(owned) + len(all_pkg_names),
     }
 
@@ -503,6 +418,7 @@ def check_markdown_links(errors, strict_tracked=False):
         if not mf.is_file() or mf.name == "本机Agent Skill盘点.md":
             continue
         rel_mf = mf.relative_to(ROOT).as_posix()
+        is_adr = rel_mf.startswith("docs/adr/")
         raw = mf.read_text(encoding="utf-8")
         stripped = re.sub(r"```.*?```", "", raw, flags=re.S)
         no_urls = re.sub(r"https?://[^\s)>]+", "", stripped)
@@ -511,12 +427,13 @@ def check_markdown_links(errors, strict_tracked=False):
                 f"{rel_mf}: Contains local machine/user path leak. "
                 "FIX: Desensitize absolute user/workspace paths before committing."
             )
-        for stale in STALE_LOCAL_PATHS:
-            if stale in no_urls:
-                errors.append(
-                    f"{rel_mf}: Contains retired directory path `{stale}`. "
-                    "FIX: Update reference to three-suffix path (`handoff-mat`, `changelog-writer-mat`, or `hunt-mat`)."
-                )
+        if not is_adr:
+            for stale in STALE_LOCAL_PATHS:
+                if stale in no_urls:
+                    errors.append(
+                        f"{rel_mf}: Contains retired path `{stale}`. "
+                        "FIX: Remove retired `-mat` / `for-mat.json` path reference from active docs."
+                    )
         if mf in (ROOT / "README.md", ROOT / "GLOSSARY.md") or mf.parent == (ROOT / "docs"):
             if DATED_BROADCAST_RE.search(stripped):
                 errors.append(
@@ -607,8 +524,8 @@ def main():
     args = parser.parse_args()
 
     errors = []
-    owned, mos, mat = check_skills(errors)
-    counts = check_manifests(owned, mos, mat, errors)
+    owned, mos = check_skills(errors)
+    counts = check_manifests(owned, mos, errors)
     checked_links, untracked_targets = check_markdown_links(errors, strict_tracked=args.strict_tracked)
 
     if errors:
@@ -619,13 +536,12 @@ def main():
 
     summary = {
         "status": "ok",
-        "skills_total": len(owned) + len(mos) + len(mat),
-        "lineage": {"own": counts["own"], "mos": counts["mos"], "mat": counts["mat"]},
+        "skills_total": len(owned) + len(mos),
+        "lineage": {"own": counts["own"], "mos": counts["mos"]},
         "profiles": {
             "own": counts["own"],
             "recommended": counts["recommended"],
             "all": counts["all"],
-            "for_mat": counts["for_mat"],
         },
         "max_redline_end_line_limit": MAX_REDLINE_END_LINE,
         "verified_markdown_links": checked_links,

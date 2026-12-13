@@ -92,8 +92,8 @@
       "expected_skill": "interaction-prototype-to-spec"
     },
     {
-      "id": "mat-not-a-batch",
-      "prompt": "交付审计通过了，请总结结果；没有主管提交安排。",
+      "id": "audit-summary-not-changelog",
+      "prompt": "代码审查已经通过了，请帮我简短总结一下审查结果，不要写版本记录。",
       "expected_skill": "none"
     },
     {
