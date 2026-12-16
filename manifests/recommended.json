@@ -1,13 +1,11 @@
 {
   "schemaVersion": 1,
-  "description": "日常推荐来源清单：own 12 项、本仓库 -mos 改写 2 项（research-mos、code-review-mos）、上游 31 项，共 45 项。仅描述来源选择，不执行安装。",
+  "description": "日常推荐来源清单：own 12 项、本仓库 -mos 改写 2 项（research-mos、code-review-mos）、上游 25 项，共 39 项。仅描述来源选择，不执行安装。",
   "packages": [
     {
       "source": "https://github.com/mattpocock/skills",
       "skills": [
-        "ask-matt",
         "codebase-design",
-        "diagnosing-bugs",
         "domain-modeling",
         "grill-me",
         "grill-with-docs",
@@ -16,20 +14,16 @@
         "implement",
         "improve-codebase-architecture",
         "prototype",
-        "git-guardrails-claude-code",
         "tdd",
         "teach",
         "to-spec",
         "to-tickets",
-        "triage",
         "wayfinder"
       ]
     },
     {
       "source": "https://github.com/anthropics/skills",
       "skills": [
-        "discernment-nudge",
-        "doc-coauthoring",
         "webapp-testing"
       ]
     },
@@ -135,12 +129,11 @@
     }
   ],
   "notes": [
-    "phase-kickoff 为个人原创期次立项五步建档与启动 Goal 编制方法，纳入 own 核心集与日常推荐。",
-    "remonstrate 为个人原创逆向挑刺方法，纳入 own 核心集与日常推荐。",
-    "code-review-mos 替换上游 code-review，面向个人与 /goal 主会话驱动全新上下文非作者代码整审子代理 + 按需亲自读原图视觉审阅子代理，并强制原会话返修复核防抽卡。",
-    "research-mos 负责当前会话的调查与交付，有资格的主负责人仍可按项目规则使用辅助，不强制先委派。",
-    "discernment-nudge-mos 已有源码但未默认替换日常推荐；本清单仍记上游 discernment-nudge，个人环境按需二选一，不同时挂载两份。",
-    "此处 hunt 来自 Waza，承担个人环境故障根因排查。",
+    "本仓库 14 项源码（own 12 + -mos 2，其中 9 项自动触发、5 项仅手动触发）全部纳入 recommended。",
+    "phase-kickoff 承载工程期次冷启动建档、事前拆票独审、在途期次增量补票与可热替换阶段启动 Goal 编制。",
+    "code-review-mos 替换上游 code-review，驱动全新上下文非作者代码契约整审子代理 + 按需亲自读原图视觉审阅子代理，并强制原会话返修复核与回传降噪。",
+    "research-mos 替换上游 research，由当前会话主责第一手来源取证与逐结论引用；research-brief 设为仅手动触发。",
+    "排障根因统一收敛至 Waza hunt（清退触发高度重叠的 diagnosing-bugs），规格与提案起草收敛至 grill-with-docs / decision-to-spec / think（清退抢触发的 doc-coauthoring）。",
     "清单同步不表示个人安装目录已经更新或运行验证通过。"
   ]
 }

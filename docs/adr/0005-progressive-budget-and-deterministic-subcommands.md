@@ -1,0 +1,3 @@
+# 以静态体积预算、分模式按需参考与纯标准库确定性子命令实现跨宿主轻量状态门禁
+
+鉴于核心流程 Skill 正文持续叠加在途补票、切片锚定与脱敏校验后单篇逼近或突破 4.5k 字符，直接抬高约 50% 的会话携带 Token 税并在长上下文下诱发规则失忆，而捆绑单一宿主的运行时 Hook 状态机又会破坏跨宿主可移植性，本仓库决定在 `scripts/check_repo.py` 设立单篇 `SKILL.md <= 4,200` 字符、`description <= 260` 字符与可执行锚点密度硬门禁（并支持 `--audit-installed` 按需扫描外部上游高危外发模式与触发词碰撞），将特定模式操作细则拆入按需读取的 `references/`，把纯机械前置／后置门禁与配对判退下沉为 `scripts/workflow_eval.py` 纯标准库子命令（`check-dag`、`check-append`、`check-changelog`、`grade-runs`）加默认 `--dry-run` 的跑测驱动 `scripts/run_skill_eval.py`，同时清退零实质增益的 `discernment-nudge(-mos)` 及 14 项抢触发／已废弃上游包袱（将 `research-brief` 转为仅手动触发），使全仓收敛为 14 项高信噪比纯 MIT 源码（9 自动＋5 仅手动）与 `own` 12／`recommended` 39／`all` 49 三档精简清单。

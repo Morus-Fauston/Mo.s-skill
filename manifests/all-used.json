@@ -1,29 +1,71 @@
 {
   "schemaVersion": 1,
-  "description": "Complete upstream index: 52 upstream Skills plus 12 owned Skills. It records a curated selection rather than a mechanical merge of every available Skill directory.",
+  "description": "Complete upstream index: 37 upstream Skills plus 12 owned Skills (49 total). It records a curated high-signal selection rather than a mechanical merge of every available upstream Skill directory.",
   "packages": [
     {
       "source": "https://github.com/mattpocock/skills",
-      "skills": ["ask-matt", "code-review", "codebase-design", "diagnosing-bugs", "domain-modeling", "grill-me", "grill-with-docs", "grilling", "handoff", "implement", "improve-codebase-architecture", "loop-me", "prototype", "research", "git-guardrails-claude-code", "setup-matt-pocock-skills", "setup-pre-commit", "tdd", "teach", "to-spec", "to-tickets", "triage", "wayfinder", "wizard", "writing-beats", "writing-fragments", "writing-shape"]
+      "skills": [
+        "code-review",
+        "codebase-design",
+        "domain-modeling",
+        "grill-me",
+        "grill-with-docs",
+        "grilling",
+        "handoff",
+        "implement",
+        "improve-codebase-architecture",
+        "prototype",
+        "research",
+        "tdd",
+        "teach",
+        "to-spec",
+        "to-tickets",
+        "wayfinder",
+        "wizard"
+      ]
     },
     {
       "source": "https://github.com/anthropics/skills",
-      "skills": ["algorithmic-art", "brand-guidelines", "canvas-design", "discernment-nudge", "doc-coauthoring", "docx", "frontend-design", "mcp-builder", "pdf", "pptx", "skill-creator", "theme-factory", "web-artifacts-builder", "webapp-testing", "xlsx"]
+      "skills": [
+        "algorithmic-art",
+        "canvas-design",
+        "docx",
+        "mcp-builder",
+        "pdf",
+        "pptx",
+        "skill-creator",
+        "theme-factory",
+        "webapp-testing",
+        "xlsx"
+      ]
     },
     {
       "source": "https://github.com/yetone/kill-ai-slop",
-      "skills": ["kill-ai-slop"],
+      "skills": [
+        "kill-ai-slop"
+      ],
       "license": "Apache-2.0",
       "install_path": "skill/"
     },
     {
       "source": "https://github.com/alchaincyf/huashu-design",
-      "skills": ["huashu-design"],
+      "skills": [
+        "huashu-design"
+      ],
       "license": "MIT"
     },
     {
       "source": "https://github.com/tw93/Waza",
-      "skills": ["check", "health", "hunt", "learn", "read", "think", "ui", "write"],
+      "skills": [
+        "check",
+        "health",
+        "hunt",
+        "learn",
+        "read",
+        "think",
+        "ui",
+        "write"
+      ],
       "license": "MIT"
     }
   ],
@@ -44,7 +86,82 @@
     {
       "name": "implement-spec",
       "source": "https://github.com/mattpocock/skills",
-      "reason": "Upstream engineering Skill that implements a ticket dependency graph across separate worktrees and merges into one integration branch. Suitability for this project's worktree, parallel delegation, and ticket closure workflows is unverified."
+      "reason": "Upstream multi-worktree auto-integration workflow that conflicts with this repository's dual closeout review and gated merge discipline."
+    },
+    {
+      "name": "discernment-nudge",
+      "source": "https://github.com/anthropics/skills",
+      "reason": "Retired along with local discernment-nudge-mos due to negligible engineering signal versus always-on prefix cost."
+    },
+    {
+      "name": "doc-coauthoring",
+      "source": "https://github.com/anthropics/skills",
+      "reason": "Collides directly with grill-with-docs, decision-to-spec, think, and phase-kickoff on spec/proposal prompts while targeting consumer chat flows."
+    },
+    {
+      "name": "diagnosing-bugs",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Retired to eliminate 95% auto-trigger collision with Waza hunt, which already covers authorization gates, worktree-safe bisect, and blast-radius sweeps."
+    },
+    {
+      "name": "git-guardrails-claude-code",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "One-off Unix bash hook installer specific to a single host; unsuitable as an always-loaded cross-host auto-triggered skill."
+    },
+    {
+      "name": "ask-matt",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Upstream-repo-specific router pointing to implement-spec and upstream code-review rather than this workflow."
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Scaffolds upstream triage label files and conflicts with repository-docs-bootstrap."
+    },
+    {
+      "name": "setup-pre-commit",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Removed upstream by mattpocock/skills; narrow JS Husky template."
+    },
+    {
+      "name": "triage",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Targets external open-source contributor issue/PR intake labels rather than author-led phase engineering."
+    },
+    {
+      "name": "loop-me",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Personal habit-loop journaling workflow outside engineering scope."
+    },
+    {
+      "name": "writing-beats",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Personal essay-writing trilogy (with writing-fragments and writing-shape) outside engineering scope."
+    },
+    {
+      "name": "writing-fragments",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Personal essay-writing trilogy outside engineering scope."
+    },
+    {
+      "name": "writing-shape",
+      "source": "https://github.com/mattpocock/skills",
+      "reason": "Personal essay-writing trilogy outside engineering scope."
+    },
+    {
+      "name": "brand-guidelines",
+      "source": "https://github.com/anthropics/skills",
+      "reason": "Applies Anthropic corporate brand palette and fonts; unneeded and prone to accidental styling overrides."
+    },
+    {
+      "name": "web-artifacts-builder",
+      "source": "https://github.com/anthropics/skills",
+      "reason": "Targets claude.ai web single-HTML Parcel bundling via bash scripts; redundant in local IDE/agent environments."
+    },
+    {
+      "name": "frontend-design",
+      "source": "https://github.com/anthropics/skills",
+      "reason": "Superseded by Waza ui, huashu-design, and kill-ai-slop."
     }
   ]
 }

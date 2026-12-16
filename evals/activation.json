@@ -1,158 +1,201 @@
 {
-  "purpose": "人工或独立 Agent 做入口选择模拟；只给 catalog 和 prompt，不给 expected_skill。none 表示本仓库无须加载的入口，不代表不执行任务。不能替代目标 Agent 的真实发现/加载评测。",
+  "purpose": "入口选择与过度激活防护评测集（含 regression 回归守门级与 capability 爬坡级）；仅手动 Skill 须在请求中显式点名才期望命中，none 表示无须加载本仓自动入口。",
   "cases": [
     {
       "id": "release-notes",
+      "tier": "regression",
       "prompt": "帮我根据这次版本的实际改动起草双格式更新日志，先不写文件。",
       "expected_skill": "changelog-writer"
     },
     {
       "id": "confirmed-sync",
+      "tier": "regression",
       "prompt": "这两项产品规则已经确认，请同步到现行规格和相关规划。",
       "expected_skill": "decision-to-spec"
     },
     {
       "id": "docs-migration",
+      "tier": "regression",
       "prompt": "Docs 改名后请检查入口、旧链接和索引，先只报告问题。",
       "expected_skill": "docs-integrity-audit"
     },
     {
       "id": "native-evidence",
+      "tier": "regression",
       "prompt": "下拉箭头热区改完了，offscreen 测试通过能证明 Windows 原生点击正常吗？请验证这次改动。",
       "expected_skill": "evidence-based-validation"
     },
     {
       "id": "stage-acceptance",
+      "tier": "regression",
       "prompt": "按第二阶段规格验收本阶段的导出、权限和列表交互，告诉我是否达到交付标准。",
       "expected_skill": "phase-acceptance"
     },
     {
-      "id": "research-commission",
-      "prompt": "为独立 Agent 写一份缓存技术路线的调研任务书，含证据标准和交付要求。",
+      "id": "manual-research-commission",
+      "tier": "regression",
+      "prompt": "主动使用 $research-brief，为独立 Agent 写一份缓存技术路线的调研任务书，含证据标准和交付要求。",
       "expected_skill": "research-brief"
     },
     {
+      "id": "implicit-outline-does-not-fire-manual-brief",
+      "tier": "capability",
+      "prompt": "帮我列三行准备明天问外部供应商的简短口头提纲。",
+      "expected_skill": "none"
+    },
+    {
       "id": "generic-note",
+      "tier": "regression",
       "prompt": "记录一下：明天下午开会。",
       "expected_skill": "none"
     },
     {
       "id": "code-summary",
+      "tier": "regression",
       "prompt": "总结这段函数的修改，放在代码评审说明里。",
       "expected_skill": "none"
     },
     {
       "id": "only-commit",
+      "tier": "regression",
       "prompt": "只提交我已经暂存的这个小修复，别更新版本记录。",
       "expected_skill": "none"
     },
     {
       "id": "run-command",
+      "tier": "regression",
       "prompt": "运行 python -B verify.py，把实际输出告诉我。",
       "expected_skill": "none"
     },
     {
       "id": "general-progress",
+      "tier": "regression",
       "prompt": "我还需要做什么？请根据这轮已完成的动作简短说明。",
       "expected_skill": "none"
     },
     {
       "id": "direct-research",
+      "tier": "regression",
       "prompt": "直接查源码回答缓存有没有按用户隔离，我不要任务书。",
       "expected_skill": "research-mos"
     },
     {
       "id": "doc-polish",
+      "tier": "regression",
       "prompt": "把 README 这一段写得自然一些，意思不变。",
       "expected_skill": "none"
     },
     {
       "id": "undecided-design",
+      "tier": "regression",
       "prompt": "这两种数据模型我还没选，先帮我比较取舍，不要写进规格。",
       "expected_skill": "none"
     },
     {
       "id": "handoff-note",
+      "tier": "regression",
       "prompt": "把本次进度整理成给下个 Agent 的简短交接文字。",
       "expected_skill": "none"
     },
     {
       "id": "single-bug",
+      "tier": "regression",
       "prompt": "运行时出现 NullReferenceException，帮我找根因。",
       "expected_skill": "none"
     },
     {
       "id": "manual-meta",
+      "tier": "regression",
       "prompt": "主动使用 $skill-workflow-orchestrator，检查这几个 Skill 是否职责重叠。",
       "expected_skill": "skill-workflow-orchestrator"
     },
     {
       "id": "manual-prototype",
+      "tier": "regression",
       "prompt": "主动使用 $interaction-prototype-to-spec，先做两种可体验入口让我选择。",
       "expected_skill": "interaction-prototype-to-spec"
     },
     {
       "id": "audit-summary-not-changelog",
+      "tier": "regression",
       "prompt": "代码审查已经通过了，请帮我简短总结一下审查结果，不要写版本记录。",
       "expected_skill": "none"
     },
     {
       "id": "plain-diagram",
+      "tier": "regression",
       "prompt": "给这段业务代码画流程图。",
       "expected_skill": "none"
     },
     {
       "id": "discussion-to-full-spec",
+      "tier": "regression",
       "prompt": "刚讨论的导出需求和范围已经清楚，请整理成能交给 Agent 开发和验收的完整规格，目前还没有规格文件。",
       "expected_skill": "decision-to-spec"
     },
     {
       "id": "adversarial-remonstrate",
+      "tier": "regression",
       "prompt": "这套双层异步队列与独审编排方案我已经定稿了，别顺着我夸，站在实战和成本总账角度狠狠挑刺找死穴。",
       "expected_skill": "remonstrate"
     },
     {
       "id": "phase-kickoff-full-archiving",
+      "tier": "regression",
       "prompt": "导出面板改版需求已经全部拍板，请按 kickoff 流程同步正式文档，写出开发规划、000 期次总览票、子票和主开发启动 Goal。",
       "expected_skill": "phase-kickoff"
     },
     {
       "id": "dual-closeout-review",
+      "tier": "regression",
       "prompt": "这张底部操作栏单票改完且实窗原图已就位，请对比基线 a1b2c3d4 拉起全新上下文非作者代码整审与视觉读图双审。",
       "expected_skill": "code-review-mos"
     },
     {
       "id": "colloquial-research-proposal",
+      "tier": "regression",
       "prompt": "调研一下这套工作流和缓存隔离方案，写成提案，我来整理。",
       "expected_skill": "research-mos"
     },
     {
       "id": "colloquial-plan-pushback",
+      "tier": "regression",
       "prompt": "我定了这套分片同步方案，帮我挑刺，看看实际跑起来哪会崩。",
       "expected_skill": "remonstrate"
     },
     {
       "id": "colloquial-ticket-commit-review",
+      "tier": "regression",
       "prompt": "帮我看这张票改完的代码能不能提交，做一次独审。",
       "expected_skill": "code-review-mos"
     },
     {
       "id": "colloquial-ticket-breakdown-review",
+      "tier": "regression",
       "prompt": "这期的 6 张子票我刚拆出草案，先帮我做一次拆票独审，看看粒度合不合适、有没有漏挂常用测试入口。",
       "expected_skill": "phase-kickoff"
     },
     {
       "id": "colloquial-goal-only-from-overview",
+      "tier": "regression",
       "prompt": "本期总览和子票都已经建好档了，只缺一份只准本地提交不准自动推送的启动词，帮我补一下。",
       "expected_skill": "phase-kickoff"
     },
     {
+      "id": "colloquial-in-flight-ticket-append",
+      "tier": "capability",
+      "prompt": "当前期次已在兄弟工作树跑完前两张票了，刚发现解析边界漏了一处校验，帮我往在途期次插一张修复票并刷新可热替换的启动 Goal。",
+      "expected_skill": "phase-kickoff"
+    },
+    {
       "id": "colloquial-is-evidence-sufficient",
+      "tier": "regression",
       "prompt": "单测全绿了，这个结果够证明跨窗口拖拽修复到位了吗？",
       "expected_skill": "evidence-based-validation"
     },
     {
       "id": "colloquial-can-we-ship-phase",
+      "tier": "regression",
       "prompt": "所有子票都勾完了，帮我看看整期能不能封期交付。",
       "expected_skill": "phase-acceptance"
     }

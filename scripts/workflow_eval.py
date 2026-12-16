@@ -1,7 +1,12 @@
-"""Prepare isolated workflow fixtures, validate ticket DAGs & frozen checklists, and check side effects.
+"""Prepare isolated workflow fixtures, enforce deterministic workflow gates, and grade paired eval runs.
 
-This helper does not run a model or grade the meaning of its answer. Give only
-request.md and the named SKILL.md to a fresh evaluator, then run verify.
+Subcommands:
+- `prepare` / `verify`: Create and verify isolated Git fixtures for behavior evaluation.
+- `check-dag <issues_dir>`: Validate local Markdown ticket dependency DAG and ready queue.
+- `check-append <before_dir> <after_dir>`: Enforce in-flight ticket append freeze fence & `000` non-regression.
+- `check-changelog <repo_dir> [--verify-head]`: Enforce changelog desensitization, line width, and commit-message parity.
+- `grade-runs <candidate_json> [--baseline <baseline_json>] [--k <int>]`: Compute `pass@k`, `pass^k`, token delta,
+  and SAGE-style asymmetric per-case regression blocking.
 """
 
 import argparse
@@ -30,6 +35,7 @@ CHECKLIST_HEADING_RE = re.compile(r"^##\s+验收清单\s*$")
 SECTION_END_HEADING_RE = re.compile(r"^#{1,2}\s+")
 SUBHEADING_RE = re.compile(r"^(###\s+.*\S)\s*$")
 CHECKBOX_LINE_RE = re.compile(r"^(\s*-\s+)\[([ xX])\]\s+(.*\S)\s*$")
+OVERVIEW_CHECKED_RE = re.compile(r"-\s*\[[xX]\]")
 VALID_TICKET_STATES = {
     "ready-for-agent",
     "in-progress",
@@ -38,12 +44,20 @@ VALID_TICKET_STATES = {
     "completed",
     "archived",
 }
+FROZEN_IN_FLIGHT_STATES = {"completed", "awaiting-human", "in-progress", "archived"}
 TICKET_ID_FIELD_RE = re.compile(r"^(?:-\s*)?编号[：:]\s*`?([A-Za-z0-9_-]+)`?", re.M)
 TICKET_STATE_FIELD_RE = re.compile(r"^(?:-\s*)?状态[：:]\s*`?([a-z-]+)`?", re.M)
 TICKET_DEP_FIELD_RE = re.compile(r"^(?:-\s*)?依赖于[：:]\s*(.+)$", re.M)
 MD_LINK_TARGET_RE = re.compile(r"\[[^\]]+\]\(<?([^)>#]+)(?:#[^)>]*)?>?\)")
 LONG_TICKET_TOKEN_RE = re.compile(r"\b[A-Z]+-[A-Z0-9]+-\d{3}\b|\bP\d{3}-\d{3}\b")
 SHORT_TICKET_TOKEN_RE = re.compile(r"(?:^|[,，、/\s`#])(\d{2,3})(?=$|[,，、/\s`）)])")
+
+MAX_CHANGELOG_TXT_LINE_LEN = 200
+PRIVATE_MACHINE_LEAK_RE = re.compile(
+    r"(?:[A-Za-z]:[/\\]Users[/\\](?!<)[A-Za-z0-9._-]+[/\\]|/Users/(?!<)[A-Za-z0-9._-]+/|[dD]:[/\\]Git[/\\])"
+)
+REVIEW_RECEIPT_LEAK_RE = re.compile(r"(?:R0[1-9]\s+APPROVED?|0\s+Blocking\s*/\s*\d+\s+Advisory)", re.I)
+REPO_PATH_CANDIDATE_RE = re.compile(r"(?<![A-Za-z0-9_.-])(?:\.[A-Za-z0-9_-]+|[A-Za-z0-9_-]+)(?:/[A-Za-z0-9_.\u4e00-\u9fff-]+)+/?")
 
 
 def write(path, content):
@@ -68,15 +82,7 @@ def snapshot(repo):
 
 
 def extract_checklist_section(markdown_text):
-    """Extract stripped checklist items (and `###` subheadings) under `## 验收清单`.
-
-    Returns `(has_section, valid_format, stripped_items, checked_flags)`.
-    `## 验收清单` ends only at a same- or higher-level heading (`#` or `##`),
-    and duplicate `## 验收清单` headings (including adjacent ones) are rejected.
-    Every non-empty line inside `## 验收清单` must be either a `###` grouping
-    subheading or a `- [ ] ...` / `- [x] ...` hyphen checkbox line. Both
-    subheadings and checkbox texts (with `[ ]`/`[x]` stripped) are frozen.
-    """
+    """Extract stripped checklist items (and `###` subheadings) under `## 验收清单`."""
     lines = markdown_text.splitlines()
     in_section = False
     found_section = False
@@ -140,22 +146,31 @@ def verify_frozen_checklists(repo, frozen_checklists):
     return True
 
 
-def check_ticket_dag(issues_dir):
-    """Statically validate local Markdown ticket dependency DAG and compute ready queue.
+def _is_overview_file(path):
+    return "-000-" in path.name or path.stem.endswith("-000")
 
-    Checks:
-    1. Every ticket state is one of the 6 canonical states.
-    2. All referenced ticket dependencies exist (`ghost_dependencies == []`).
-    3. Dependency graph is strictly acyclic (`cycles == []`).
-    4. No `in-progress` ticket has a prerequisite still in `blocked` (`premature_in_progress == []`).
-    """
+
+def _parse_ticket_identity(tf):
+    text = tf.read_text(encoding="utf-8")
+    m_id = TICKET_ID_FIELD_RE.search(text)
+    if m_id:
+        tid = m_id.group(1)
+    else:
+        m_stem = re.match(r"^([A-Z]+-[A-Z0-9]+-\d{3}|\d{2,3})\b", tf.stem)
+        tid = m_stem.group(1) if m_stem else tf.stem
+    m_state = TICKET_STATE_FIELD_RE.search(text)
+    state = m_state.group(1) if m_state else "<missing>"
+    return tid, state, text
+
+
+def check_ticket_dag(issues_dir):
+    """Statically validate local Markdown ticket dependency DAG and compute ready queue."""
     issues_dir = Path(issues_dir).resolve()
     ticket_files = sorted(
         p for p in issues_dir.glob("*.md")
         if p.name != "README.md"
         and not p.name.endswith("-输出报告.md")
-        and "-000-" not in p.name
-        and not p.stem.endswith("-000")
+        and not _is_overview_file(p)
     )
 
     tickets = {}
@@ -172,15 +187,7 @@ def check_ticket_dag(issues_dir):
             alias_map[alias] = canonical_id
 
     for tf in ticket_files:
-        text = tf.read_text(encoding="utf-8")
-        m_id = TICKET_ID_FIELD_RE.search(text)
-        if m_id:
-            tid = m_id.group(1)
-        else:
-            m_stem = re.match(r"^([A-Z]+-[A-Z0-9]+-\d{3}|\d{2,3})\b", tf.stem)
-            tid = m_stem.group(1) if m_stem else tf.stem
-        m_state = TICKET_STATE_FIELD_RE.search(text)
-        state = m_state.group(1) if m_state else "<missing>"
+        tid, state, text = _parse_ticket_identity(tf)
         if state not in VALID_TICKET_STATES:
             invalid_states.append({"ticket": tid, "file": tf.name, "state": state})
         m_dep = TICKET_DEP_FIELD_RE.search(text)
@@ -281,6 +288,201 @@ def check_ticket_dag(issues_dir):
         "ghost_dependencies": ghost_dependencies,
         "cycles": cycles,
         "premature_in_progress": premature_in_progress,
+    }
+
+
+def _extract_overview_checked_keys(overview_text):
+    """Extract canonical checked markers (ticket IDs or normalized lines) from a `000` overview ticket."""
+    checked = set()
+    for ln in overview_text.splitlines():
+        if not OVERVIEW_CHECKED_RE.search(ln):
+            continue
+        tokens = LONG_TICKET_TOKEN_RE.findall(ln)
+        if tokens:
+            checked.update(tokens)
+        else:
+            checked.add(re.sub(r"\s+", " ", ln.strip()))
+    return checked
+
+
+def check_ticket_append(before_dir, after_dir):
+    """Validate an in-flight ticket append operation between two `issues/` snapshots.
+
+    Enforces:
+    1. All tickets in `completed` / `awaiting-human` / `in-progress` / `archived` in `before_dir`
+       remain byte-identical under the same filename and ticket ID in `after_dir`.
+    2. Checked `- [x]` progress items in `000` overview never regress/disappear in `after_dir`.
+    3. `after_dir` passes `check_ticket_dag` cleanly.
+    """
+    before_dir = Path(before_dir).resolve()
+    after_dir = Path(after_dir).resolve()
+    frozen_violations = []
+    overview_regressions = []
+
+    for bf in sorted(before_dir.glob("*.md")):
+        if bf.name == "README.md" or bf.name.endswith("-输出报告.md"):
+            continue
+        if _is_overview_file(bf):
+            af = after_dir / bf.name
+            if not af.is_file():
+                overview_regressions.append({"file": bf.name, "error": "missing_after_append"})
+                continue
+            before_checked = _extract_overview_checked_keys(bf.read_text(encoding="utf-8"))
+            after_checked = _extract_overview_checked_keys(af.read_text(encoding="utf-8"))
+            lost = sorted(before_checked - after_checked)
+            if lost:
+                overview_regressions.append({"file": bf.name, "lost_checked_items": lost})
+            continue
+
+        tid, state, btext = _parse_ticket_identity(bf)
+        if state not in FROZEN_IN_FLIGHT_STATES:
+            continue
+        af = after_dir / bf.name
+        if not af.is_file():
+            frozen_violations.append({"ticket": tid, "file": bf.name, "state": state, "error": "renamed_or_deleted"})
+            continue
+        atid, _, atext = _parse_ticket_identity(af)
+        if atid != tid or atext != btext:
+            frozen_violations.append({"ticket": tid, "file": bf.name, "state": state, "error": "frozen_content_modified"})
+
+    dag = check_ticket_dag(after_dir)
+    valid = not frozen_violations and not overview_regressions and dag["valid"]
+    return {
+        "valid": valid,
+        "frozen_violations": frozen_violations,
+        "overview_regressions": overview_regressions,
+        "dag": dag,
+    }
+
+
+def _git_ignored_in_repo(repo_dir, candidates):
+    if not candidates:
+        return set()
+    payload = b"\0".join(c.encode("utf-8") for c in sorted(candidates)) + b"\0"
+    res = subprocess.run(
+        ["git", "-C", str(repo_dir), "check-ignore", "--stdin", "-z"],
+        input=payload,
+        capture_output=True,
+    )
+    if res.returncode not in (0, 1):
+        return set()
+    return {chunk.decode("utf-8") for chunk in res.stdout.split(b"\0") if chunk}
+
+
+def check_changelog(repo_dir, verify_head=False):
+    """Deterministically check dual changelogs for leaks, line width, and optional HEAD parity."""
+    repo_dir = Path(repo_dir).resolve()
+    violations = []
+    md_path = repo_dir / "CHANGELOG.md"
+    txt_path = repo_dir / "CHANGELOG.txt"
+
+    for lp in (md_path, txt_path):
+        if not lp.is_file():
+            violations.append(f"{lp.name}: missing_file")
+
+    if violations:
+        return {"valid": False, "violations": violations}
+
+    md_text = md_path.read_text(encoding="utf-8")
+    txt_text = txt_path.read_text(encoding="utf-8")
+    md_top = md_text.partition("\n---\n")[0]
+    txt_top = txt_text.partition("\n====\n")[0]
+
+    for name, full_txt, top_txt in (("CHANGELOG.md", md_text, md_top), ("CHANGELOG.txt", txt_text, txt_top)):
+        if PRIVATE_MACHINE_LEAK_RE.search(full_txt):
+            violations.append(f"{name}: local_machine_path_leak")
+        if REVIEW_RECEIPT_LEAK_RE.search(full_txt):
+            violations.append(f"{name}: internal_review_receipt_leak")
+        no_urls = re.sub(r"https?://[^\s)>`]+", " ", top_txt)
+        candidates = {m.strip().rstrip("/") for m in REPO_PATH_CANDIDATE_RE.findall(no_urls)}
+        ignored = _git_ignored_in_repo(repo_dir, candidates)
+        if ignored:
+            violations.append(f"{name}: gitignored_private_path_leak={sorted(ignored)}")
+
+    for lno, ln in enumerate(txt_text.splitlines(), start=1):
+        if len(ln) > MAX_CHANGELOG_TXT_LINE_LEN:
+            violations.append(f"CHANGELOG.txt:{lno}: line_length_{len(ln)}_exceeds_{MAX_CHANGELOG_TXT_LINE_LEN}")
+
+    if verify_head:
+        head_msg = git(repo_dir, "log", "-1", "--format=%B").rstrip("\r\n")
+        expected_msg = txt_top.rstrip("\r\n")
+        if head_msg != expected_msg:
+            violations.append("HEAD_commit_message_mismatch_with_CHANGELOG_txt_top_block")
+        staged_leftover = git(repo_dir, "diff", "--cached", "--name-only").strip()
+        if staged_leftover:
+            violations.append(f"staged_index_not_clean={staged_leftover.splitlines()}")
+
+    return {"valid": not violations, "violations": violations}
+
+
+def grade_runs(candidate_path, baseline_path=None, k=None):
+    """Compute `pass@k`, `pass^k`, token delta, and SAGE-style asymmetric per-case regression gate."""
+    cand_data = json.loads(Path(candidate_path).read_text(encoding="utf-8"))
+    base_cases = {}
+    if baseline_path is not None:
+        base_raw = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+        base_cases = {c["id"]: c for c in base_raw.get("cases", [])}
+
+    def summarize_case(case_obj, k_override):
+        trials = case_obj.get("trials", [])
+        n = len(trials)
+        if n == 0:
+            return {"n": 0, "k": k_override or 1, "pass_rate": 0.0, "pass_at_k": 0.0, "pass_hat_k": 0.0, "mean_tokens": 0.0}
+        eff_k = k_override or n
+        passed_cnt = sum(1 for t in trials if t.get("passed"))
+        p = passed_cnt / n
+        pass_at_k = 1.0 if passed_cnt > 0 and eff_k >= n else (1.0 - (1.0 - p) ** eff_k)
+        pass_hat_k = (1.0 if passed_cnt == n else 0.0) if eff_k == n else (p ** eff_k)
+        toks = [
+            t.get("input_tokens", 0) + t.get("output_tokens", 0) + t.get("cache_read_tokens", 0)
+            for t in trials
+        ]
+        return {
+            "n": n,
+            "k": eff_k,
+            "pass_rate": round(p, 4),
+            "pass_at_k": round(pass_at_k, 4),
+            "pass_hat_k": round(pass_hat_k, 4),
+            "mean_tokens": round(sum(toks) / n, 1),
+        }
+
+    per_case = []
+    regressions = []
+    failed_regression_tier = []
+
+    for c in cand_data.get("cases", []):
+        cid = c["id"]
+        tier = c.get("tier", "regression")
+        c_metrics = summarize_case(c, k)
+        entry = {"id": cid, "tier": tier, **c_metrics}
+        if cid in base_cases:
+            b_metrics = summarize_case(base_cases[cid], k)
+            entry["baseline_pass_hat_k"] = b_metrics["pass_hat_k"]
+            entry["token_delta"] = round(c_metrics["mean_tokens"] - b_metrics["mean_tokens"], 1)
+            if c_metrics["pass_hat_k"] < b_metrics["pass_hat_k"]:
+                regressions.append(
+                    {
+                        "id": cid,
+                        "tier": tier,
+                        "baseline_pass_hat_k": b_metrics["pass_hat_k"],
+                        "candidate_pass_hat_k": c_metrics["pass_hat_k"],
+                    }
+                )
+        elif baseline_path is None and tier == "regression" and c_metrics["pass_hat_k"] < 1.0:
+            failed_regression_tier.append({"id": cid, "pass_hat_k": c_metrics["pass_hat_k"]})
+        per_case.append(entry)
+
+    mean_hat = round(sum(x["pass_hat_k"] for x in per_case) / len(per_case), 4) if per_case else 0.0
+    mean_at = round(sum(x["pass_at_k"] for x in per_case) / len(per_case), 4) if per_case else 0.0
+    valid = not regressions and not failed_regression_tier and bool(per_case)
+    return {
+        "valid": valid,
+        "case_count": len(per_case),
+        "mean_pass_at_k": mean_at,
+        "mean_pass_hat_k": mean_hat,
+        "regressions": regressions,
+        "failed_regression_tier": failed_regression_tier,
+        "cases": per_case,
     }
 
 
@@ -487,24 +689,52 @@ def verify(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+
     create = sub.add_parser("prepare")
     create.add_argument("case", choices=CASES)
     create.add_argument("--upstream-skill", type=Path, help="Real to-spec/SKILL.md; required for spec-entry")
+
     check = sub.add_parser("verify")
     check.add_argument("root", type=Path)
+
     dag = sub.add_parser("check-dag")
     dag.add_argument("issues_dir", type=Path, help="Path to ticket `issues/` directory")
+
+    app = sub.add_parser("check-append")
+    app.add_argument("before_dir", type=Path, help="Snapshot of `issues/` before in-flight append")
+    app.add_argument("after_dir", type=Path, help="Updated `issues/` after in-flight append")
+
+    clog = sub.add_parser("check-changelog")
+    clog.add_argument("repo_dir", type=Path, help="Target repository root containing CHANGELOG.md/txt")
+    clog.add_argument("--verify-head", action="store_true", help="Also verify HEAD commit message & clean index")
+
+    grade = sub.add_parser("grade-runs")
+    grade.add_argument("candidate", type=Path, help="Candidate eval run JSON")
+    grade.add_argument("--baseline", type=Path, help="Optional baseline eval run JSON for SAGE regression check")
+    grade.add_argument("--k", type=int, help="Optional k override for pass@k and pass^k")
+
     args = parser.parse_args()
     if args.command == "prepare":
         result = prepare(args.case, args.upstream_skill)
+        ok = True
     elif args.command == "verify":
         result = verify(args.root)
-    else:
+        ok = result["artifact_checks_passed"]
+    elif args.command == "check-dag":
         result = check_ticket_dag(args.issues_dir)
+        ok = result["valid"]
+    elif args.command == "check-append":
+        result = check_ticket_append(args.before_dir, args.after_dir)
+        ok = result["valid"]
+    elif args.command == "check-changelog":
+        result = check_changelog(args.repo_dir, verify_head=args.verify_head)
+        ok = result["valid"]
+    else:
+        result = grade_runs(args.candidate, baseline_path=args.baseline, k=args.k)
+        ok = result["valid"]
+
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if args.command == "verify" and not result["artifact_checks_passed"]:
-        raise SystemExit(1)
-    if args.command == "check-dag" and not result["valid"]:
+    if not ok:
         raise SystemExit(1)
 
 

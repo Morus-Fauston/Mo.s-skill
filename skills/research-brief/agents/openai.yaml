@@ -1,3 +1,5 @@
 interface:
   display_name: "Research Brief"
-  short_description: "Write an executable brief for outsourced research"
+  short_description: "Draft standalone research commission briefs for an independent agent"
+policy:
+  allow_implicit_invocation: false

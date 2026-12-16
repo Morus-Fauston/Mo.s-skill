@@ -1,3 +1,17 @@
+v0.15.0 (2026-12-16 23:35)
+  新增: phase-kickoff增设在途期次增量补票模式并拆出review-and-append.md参考页，支持活跃Worktree冻结围栏与热替换完整刷新版Goal
+  - phase-kickoff补入建票前30s契约微检（含<50行水位同包拆薄预留）及拆票独审path:Lstart-Lend切片锚定、两段式读取预算与回传降噪
+  - workflow_eval.py新增check-append冻结补票校验、check-changelog脱敏与HEAD逐字读回校验及grade-runs（pass^k与SAGE逐题判退）
+  - 新增默认--dry-run零扣费的run_skill_eval.py配对路由跑测器；check_repo.py新增4200字符/260字描述预算、锚点密度与--audit-installed扫描
+  调整: [调用变更] 移除skills/discernment-nudge-mos并将research-brief改为仅手动触发（须显式点名调用），全仓收敛为14项纯MIT源码（9自动+5手动）
+  - 清退recommended与all-used中抢触发、零增益或上游已删的14项外部Skill并记入排除项，三档清单收敛为own 12 / recommended 39 / all 49
+  - 精简phase-kickoff、changelog-writer、code-review-mos与remonstrate体量；code-review-mos同步保深度思考与无缺陷项一行合并回传
+  - evidence-based-validation增补超长日志回读锚点与<20轮短会话禁高频改写历史防击穿Prompt Cache纪律；orchestrator纳入体积预算准则
+  文档: GLOSSARY新增在途补票并更新阶段启动Goal热替换定义，新增ADR-0005，同步README与docs三份说明文档
+  技术: activation.json补齐regression/capability分级与手动点名校验，扩充补票与日志锚点评测用例，全仓门禁与正反例自测通过
+
+====
+
 v0.14.1 (2026-12-13 16:31)
   调整: 退役全部6个-mat过渡角色专版与manifests/for-mat.json（历史可由v0.14.0追溯），全仓收敛为own 12与-mos 3共15项纯个人双血统源码及三档清单
   - 将多工作树合流前只读git merge-tree静默冲突探测提示收归ticket-governance.md，workflow_eval.py保留冻结验收清单解析、check-dag校验与9个个人夹具

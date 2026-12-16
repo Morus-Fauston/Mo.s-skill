@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.15.0 (2026-12-16 23:35)
+
+### 新增
+
+- **`phase-kickoff` 在途期次增量补票快径与切片锚定提速协议**：在 [skills/phase-kickoff/](skills/phase-kickoff/SKILL.md) 增设第四分流模式“既有／在途期次增量补票”，并拆分按需参考页 [review-and-append.md](skills/phase-kickoff/references/review-and-append.md)——补票前对齐活跃兄弟 Worktree 活文件，将 `completed`／`awaiting-human`／`in-progress` 子票划为硬只读冻结区（仅顺延未被已交付源码 `FRONTIER-STUB` 硬绑定的未启动 `blocked` 尾票，活 `000` 总览强制局部替换，规格改旧标题留 `<a id>` 锚点）；写子票前执行 30 秒契约微检（实读被调 API 函数体与默认参数、查新增枚举全集单测、追空值／委托状态机闭合、`git show --stat` 核版本消费者，文件级窄白名单闭合一层调用链并为距单文件行数上限 `< 50` 行的文件预留同包新建辅助文件许可）；派发拆票独审必传 `path:Lstart-Lend` 边界切片锚定包与两段式读取预算（首轮精读锚点、疑点 `<= 6` 次定点单跳、禁无疑点全文通读 `> 200` 行大文件），保留内部深度反例推演但要求无缺陷通过项一行合并回传；在途扩围直接输出带幂等跳过已交付票语义的完整 6–7 段刷新版阶段启动 Goal 供热替换活跃 `/goal`。
+- **确定性工作流门禁子命令与 `pass^k` 配对回归跑测器**：[scripts/workflow_eval.py](scripts/workflow_eval.py) 新增 `check-append <before_dir> <after_dir>`（静态校验冻结票零篡改、`000` 已勾选 `- [x]` 零回退与新 DAG 无环）、`check-changelog <repo_dir> [--verify-head]`（校验双日志零忽略私有路径反引、零主机用户绝对路径、零审阅回执、`CHANGELOG.txt` 行宽 `<= 200` 及提交后 `HEAD` 与 `CHANGELOG.txt` 顶块逐字一致）及 `grade-runs`（计算 `pass@k`、`pass^k`、Token 均值变化与 SAGE 式非对称逐题回归阻断）；新增 [scripts/run_skill_eval.py](scripts/run_skill_eval.py) 支持调本地 CLI 执行 `with/without` 路由激活配对评测（默认 `--dry-run` 零额度消耗，显式传 `--execute` 实跑）。
+- **静态体积预算、锚点密度与已装供应链审计门禁**：[scripts/check_repo.py](scripts/check_repo.py) 新增单篇 `SKILL.md <= 4,200` 字符、单条 `description <= 260` 字符（全仓总计 `<= 2,600` 字符）与重型流程可执行反引号锚点下限校验，并新增可选参数 `--audit-installed <skills_dir>` 按需扫描已安装上游集的高危可执行外发模式与跨目录 `description` 词项碰撞。
+
+### 调整
+
+- **触发策略调整与低信噪比／抢触发清单瘦身（调用方式变更）**：移除 `skills/discernment-nudge-mos/` 并将 [research-brief](skills/research-brief/SKILL.md) 改为仅手动触发（`disable-model-invocation: true` 及 `agents/openai.yaml` `allow_implicit_invocation: false`，调用时须显式点名 `$research-brief` 或 `/research-brief`）；从 `manifests/recommended.json` 与 `manifests/all-used.json` 清退 `discernment-nudge`、`doc-coauthoring`、`diagnosing-bugs`、`git-guardrails-claude-code`、`ask-matt`、`triage`、上游已移除的 `setup-pre-commit`、`setup-matt-pocock-skills`、`brand-guidelines`、`web-artifacts-builder`、`frontend-design` 及个人随笔写作组并记入 `excluded_from_selection`，全仓收敛为 14 项纯 MIT 源码（`own` 12＋`-mos` 2；9 自动＋5 仅手动）与 `own` 12／`recommended` 39／`all` 49 三档清单。
+- **重型流程正文精简、审阅回传降噪与验证缓存保护**：渐进下沉并精简 `phase-kickoff`、`changelog-writer`、`code-review-mos` 与 `remonstrate` 描述及正文体量；`code-review-mos` 保持对被改源码完整读取的同时同步“保内部深度反例推演、无缺陷通过项一行合并回传、R2 仅核增量 diff 极简回传”；[evidence-based-validation](skills/evidence-based-validation/SKILL.md) 增补超长日志回读锚点（仅记退出码、失败摘要、日志路径与一行重跑命令）及 `< 20` 轮短会话禁高频改写前序历史防击穿 Prompt Cache 原则；`skill-workflow-orchestrator` 纳入体积预算与死重清退准则。
+
+### 文档
+
+- **领域模型、ADR 与入口文档同步**：[GLOSSARY.md](GLOSSARY.md) 新增 `在途补票` 并更新 `阶段启动 Goal` 热替换幂等续接定义；新增 [ADR-0005](docs/adr/0005-progressive-budget-and-deterministic-subcommands.md) 记录静态体积预算、分模式参考页与纯标准库确定性子命令取舍；同步更新 [README.md](README.md) 与 `docs/{分层清单,安装与更新,来源与许可}.md`。
+
+### 技术
+
+- **评测分级与回归自测**：[evals/activation.json](evals/activation.json) 全量补充 `regression`／`capability` 分级、手动显式调用校验与在途补票场景，`phase-kickoff` 与 `evidence-based-validation` 扩充新评测用例；全仓 `check_repo.py`、新增子命令正反例探针与既有夹具回归全部通过。
+
+---
+
 ## v0.14.1 (2026-12-13 16:31)
 
 ### 调整
